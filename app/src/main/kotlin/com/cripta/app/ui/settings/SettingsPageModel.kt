@@ -26,7 +26,7 @@ enum class SettingsPage(
     VISUALIZZATORE(R.string.page_viewer, CriptaIcons.PlayCircle, SettingsGroup.PREFERENCES),
     ANALISI(R.string.page_analysis, CriptaIcons.Face, SettingsGroup.PREFERENCES),
     SICUREZZA(R.string.page_security, CriptaIcons.Lock, SettingsGroup.DATA),
-    IMPORT(R.string.page_import, CriptaIcons.Download, SettingsGroup.DATA),
+    IMPORT(R.string.page_import, CriptaIcons.Upload, SettingsGroup.DATA),
     BACKUP(R.string.kind_backup, CriptaIcons.Backup, SettingsGroup.DATA, resettable = false),
     SPAZIO(R.string.page_space, CriptaIcons.DeleteSweep, SettingsGroup.DATA, resettable = false),
     INFO(R.string.page_info, CriptaIcons.SystemUpdate, SettingsGroup.APP, resettable = false),
