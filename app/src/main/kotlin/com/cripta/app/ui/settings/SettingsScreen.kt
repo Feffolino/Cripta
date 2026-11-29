@@ -750,7 +750,7 @@ fun SettingsScreen(
                                 enabled = backupBusy == null,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             ) {
-                                Icon(CriptaIcons.Download, null, Modifier.size(20.dp))
+                                Icon(CriptaIcons.Upload, null, Modifier.size(20.dp))
                                 com.cripta.app.ui.components.ButtonText(str(R.string.restore_from_backup), modifier = Modifier.padding(start = 8.dp))
                             }
                         }
