@@ -467,11 +467,15 @@ fun ViewerScreen(
         if (landscape) {
             // Landscape: the strip runs down the left edge, where a 16:9 video leaves a black band,
             // so it never sits over the picture. The swipe-up hint sits alone above the seek bar.
+            // The player's controls are padded clear of the side camera, which moves the seek bar's
+            // centre off the screen's: the same padding here keeps the hint centred over the bar.
+            val sideCut = com.cripta.app.ui.LocalSideCutout.current
             AnimatedVisibility(
                 visible = chromeVisible && !inPip && !splitOpen,
                 enter = chromeEnter,
                 exit = chromeExit,
                 modifier = Modifier.align(Alignment.BottomCenter)
+                    .padding(start = sideCut.start, end = sideCut.end)
                     .then(if (onVideo) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility))
                     .padding(bottom = if (onVideo) seekClear + 6.dp else 16.dp),
             ) {

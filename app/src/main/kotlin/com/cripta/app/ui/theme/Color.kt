@@ -196,9 +196,14 @@ fun tagColor(tag: com.cripta.app.data.db.TagEntity): Color = tag.color?.let { Co
 internal val AccentTintDark = Color(0xFF1E2A3D)
 internal val AccentTintLight = Color(0xFFD6E4FF)
 
-/** DS `accent-tint`: quiet accent ground (navigation indicator, a selected row, empty-state disc). Text on it is ink. */
+/**
+ * DS `accent-tint`: quiet accent ground (navigation indicator, a selected row, empty-state disc). Text on it is ink.
+ * Read from the scheme's own roles (Cripta's palettes put `AccentTintLight` in the light
+ * `primaryContainer` and `AccentTintDark` in the dark `secondaryContainer`), so with dynamic colours
+ * on it follows the wallpaper's palette like every other role instead of staying Cripta blue.
+ */
 val androidx.compose.material3.ColorScheme.accentTint: Color
-    get() = if (background.luminance() > 0.5f) AccentTintLight else AccentTintDark
+    get() = if (background.luminance() > 0.5f) primaryContainer else secondaryContainer
 
 /** DS `glass`: dark glass under anything drawn on a picture. */
 // Darker than the badges' scrim: white text and icons on it stay at 4.5:1 even over a white frame

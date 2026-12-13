@@ -256,7 +256,7 @@ private fun ScanStatus(o: FaceRepository.Overview?, progress: ConversionService.
                     style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 TextButton(onClick = onStop, enabled = !progress.stopping) { com.cripta.app.ui.components.ButtonText(str(R.string.stop_short)) }
             }
-            LinearProgressIndicator(progress = { share }, modifier = Modifier.fillMaxWidth())
+            LinearProgressIndicator(progress = { share }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
             // Which files are in hand, and how far each: a scan that seems stuck says where.
             if (!progress.stopping) {
                 val hands = progress.inHand.ifEmpty { listOfNotNull(progress.current?.let { it to null }) }
@@ -284,7 +284,7 @@ private fun ScanStatus(o: FaceRepository.Overview?, progress: ConversionService.
                 str(R.string.people_n_sep, o.people.count { it.main }), style = MaterialTheme.typography.bodyMedium)
             if (progress == null && missing > 0) Text(str(R.string.media_missing, missing),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-            if (progress == null) LinearProgressIndicator(progress = { o.scans.size.toFloat() / maxOf(1, o.media) }, modifier = Modifier.fillMaxWidth())
+            if (progress == null) LinearProgressIndicator(progress = { o.scans.size.toFloat() / maxOf(1, o.media) }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
         }
     }
 }

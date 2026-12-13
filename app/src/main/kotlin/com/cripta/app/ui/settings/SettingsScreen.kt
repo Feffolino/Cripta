@@ -48,6 +48,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import com.cripta.app.ui.components.TextButton
+import androidx.compose.foundation.layout.offset
 import com.cripta.app.ui.components.formatCount
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -72,6 +73,13 @@ fun SettingsScreen(
     onBack: () -> Unit,
     /** Opens a file in the viewer (intro results). */
     onOpenFile: (String) -> Unit = {},
+    /**
+     * False while another page (the viewer opened from "Media simili") is the current one, the
+     * transition back to Settings included. The duplicate pages are dialogs, windows above the whole
+     * app: drawn then, they covered the viewer and took its back gesture, and the video kept playing
+     * behind them with no way to reach it.
+     */
+    inFront: Boolean = true,
     vm: SettingsViewModel = hiltViewModel(),
 ) {
     val s by vm.settings.collectAsStateWithLifecycle()
@@ -671,6 +679,35 @@ fun SettingsScreen(
                             )
                         }
                     },
+                    // The page search of Download ("Cerca il video nella pagina"): how long the sites'
+                    // cookies, cache and sign-ins stay, so a site needs no new sign-in every time.
+                    sec(str(R.string.sec_browser_data)) {
+                        Section(str(R.string.sec_browser_data), str(R.string.browser_data_hint)) {
+                            com.cripta.app.ui.components.ChipFlowRow {
+                                listOf(
+                                    com.cripta.app.data.BrowserKeep.PAGE to str(R.string.browser_keep_page),
+                                    com.cripta.app.data.BrowserKeep.APP to str(R.string.browser_keep_app),
+                                    com.cripta.app.data.BrowserKeep.HOUR to str(R.string.browser_keep_hour),
+                                    com.cripta.app.data.BrowserKeep.DAY to str(R.string.browser_keep_day),
+                                    com.cripta.app.data.BrowserKeep.WEEK to str(R.string.browser_keep_week),
+                                ).forEach { (v, l) ->
+                                    com.cripta.app.ui.components.ChoiceChip(selected = s.browserKeep == v, onClick = {
+                                        vm.setBrowserKeep(v)
+                                        // A shorter keep applies at once to what is already there.
+                                        com.cripta.app.ui.download.BrowserData.expireIfDue(ctx, v)
+                                    }, label = { com.cripta.app.ui.components.OneLineText(l) })
+                                }
+                            }
+                            Text(str(com.cripta.app.ui.download.BrowserData.describe(s.browserKeep)),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            TextButton(onClick = {
+                                com.cripta.app.ui.download.BrowserData.wipe(ctx)
+                                android.widget.Toast.makeText(ctx, str(R.string.browser_cleared), android.widget.Toast.LENGTH_SHORT).show()
+                            }, modifier = Modifier.offset(x = (-12).dp)) {
+                                com.cripta.app.ui.components.ButtonText(str(R.string.browser_clear_now))
+                            }
+                        }
+                    },
                 )
                 SettingsPage.BACKUP -> listOf(
                     // One-feature page: what it does, its state (last and next backup), the main action.
@@ -787,7 +824,7 @@ fun SettingsScreen(
                                         tween(Motion.LONG, 0, Motion.EaseOutQuart), label = "dupProgress",
                                     )
                                     androidx.compose.material3.LinearProgressIndicator(
-                                        progress = { smooth }, modifier = Modifier.fillMaxWidth())
+                                        progress = { smooth }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
                                 } else {
                                     androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
                                 }
@@ -888,7 +925,7 @@ fun SettingsScreen(
                                     val updEta = com.cripta.app.ui.components.rememberEta(pct / 100f)
                                     Text(str(R.string.update_downloading_pct, pct) + (updEta?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodyMedium)
                                     androidx.compose.material3.LinearProgressIndicator(
-                                        progress = { smooth }, modifier = Modifier.fillMaxWidth())
+                                        progress = { smooth }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(str(R.string.update_continues),
                                             style = MaterialTheme.typography.bodySmall,
@@ -1087,7 +1124,7 @@ fun SettingsScreen(
             onDismiss = { editTag = null },
         )
     }
-    when (dupMode) {
+    if (inFront) when (dupMode) {
         SettingsViewModel.DupMode.EXACT -> DuplicatesCompare(
             title = str(R.string.exact_duplicates),
             groups = dupGroups,

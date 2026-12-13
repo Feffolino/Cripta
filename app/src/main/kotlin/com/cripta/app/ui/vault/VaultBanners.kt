@@ -185,9 +185,12 @@ internal fun ImportBanner(state: VaultRepository.ImportState, onDismiss: () -> U
         Surface(
             color = container,
             shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(BannerOuterPadding),
         ) {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // The same 14dp on every side; the finished row's 48dp close button already adds space
+            // above its text, so the top is trimmed there.
+            Column(Modifier.padding(start = 14.dp, end = 14.dp, top = if (state.active) 14.dp else 10.dp, bottom = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (state.active) {
                         androidx.compose.material3.CircularProgressIndicator(
@@ -232,6 +235,7 @@ internal fun ImportBanner(state: VaultRepository.ImportState, onDismiss: () -> U
                         color = onContainer,
                         trackColor = onContainer.copy(alpha = 0.18f),
                         modifier = Modifier.fillMaxWidth(),
+                        drawStopIndicator = {},
                     )
                     val eta = com.cripta.app.ui.components.rememberEta(state.fraction, state.active)
                     Text((eta?.replaceFirstChar { it.uppercase() }?.let { "$it. " } ?: "") +
@@ -262,6 +266,12 @@ internal fun ImportBanner(state: VaultRepository.ImportState, onDismiss: () -> U
     }
 }
 
+/**
+ * Banners keep the page's 16dp side margin (Home, Cartelle) and leave space under them before the
+ * chips or the next shelf; they were 12dp from the edges with 4dp under them.
+ */
+private val BannerOuterPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)
+
 /** Conversion queue status: current video + progress + how many wait, then the outcome. */
 @Composable
 fun ConvertBanner(
@@ -286,8 +296,11 @@ fun ConvertBanner(
             else -> MaterialTheme.colorScheme.onErrorContainer
         }
         Surface(color = container, shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            modifier = Modifier.fillMaxWidth().padding(BannerOuterPadding)) {
+            // 14dp at the sides and bottom; the top row always holds a 48dp button (Annulla or the
+            // close cross) that adds the rest above its text.
+            Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (state.active) CriptaIcons.Movie else if (state.lastOk) CriptaIcons.CheckCircle else CriptaIcons.ErrorOutline,
                         null, tint = on, modifier = Modifier.size(20.dp))
@@ -335,7 +348,7 @@ fun ConvertBanner(
                 if (state.active) {
                     androidx.compose.material3.LinearProgressIndicator(
                         progress = { state.pct / 100f }, color = on, trackColor = on.copy(alpha = 0.18f),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth(), drawStopIndicator = {},
                     )
                     // Per video: a new file of the queue restarts the estimate.
                     com.cripta.app.ui.components.rememberEta(state.pct / 100f, state.active, key = state.currentName)?.let {

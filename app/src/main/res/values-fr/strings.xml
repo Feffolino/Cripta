@@ -622,7 +622,7 @@
     <string name="dl_find_title">Chercher la vidéo</string>
     <string name="dl_find_none">Aucune vidéo pour l\'instant</string>
     <string name="dl_find_maybe">C\'est peut-être celle-ci</string>
-    <string name="dl_find_footer">≈ : taille estimée. La vidéo choisie revient au téléchargement ; la page et ses cookies sont effacés à la fermeture.</string>
+    <string name="dl_find_footer">≈ : taille estimée. La vidéo choisie revient au téléchargement.</string>
     <string name="dl_find_failed">Le téléchargeur ne peut pas lire ce lien · %1$s</string>
     <string name="dl_find_in_page_short">Chercher dans la page</string>
     <string name="dl_size_computing">Estimation des tailles…</string>
@@ -642,6 +642,9 @@
     <string name="in_progress_label">En cours</string>
     <string name="dl_waiting_n">En attente · %1$s</string>
     <string name="dl_finished">Terminés</string>
+    <string name="dl_failed_group">Échoués</string>
+    <string name="dl_retry_all">Tout réessayer</string>
+    <string name="dl_failed_kept">Ils restent ici, même après la fermeture de l\'app, jusqu\'à ce que vous les réessayiez ou les retiriez.</string>
     <string name="clear">Effacer</string>
     <string name="dl_first_slow">Le premier téléchargement peut prendre quelques secondes de plus. Les vidéos protégées (par exemple des plateformes payantes) ne peuvent pas être téléchargées.</string>
     <string name="dl_size_unknown">taille impossible à estimer</string>
@@ -1040,6 +1043,9 @@
     <string name="open_fullscreen">Ouvrir en plein écran</string>
     <string name="keep_short">Conserver</string>
     <string name="bring_into_view">Afficher</string>
+    <string name="dup_state_keep">À garder</string>
+    <string name="dup_state_delete">À supprimer</string>
+    <string name="similar_tap_hint">Touchez une copie pour la garder ou la marquer à supprimer.</string>
     <string name="recommended_f">recommandée</string>
     <plurals name="tags_n">
         <item quantity="one">%1$s étiquette</item>
@@ -1108,7 +1114,6 @@
     <string name="keep_only_this">Conserver uniquement celle-ci</string>
     <string name="delete_this_copy">Supprimer cette copie</string>
     <string name="copy_x_of_y">Copie %1$s sur %2$s</string>
-    <string name="recommended_m">recommandé</string>
     <string name="preview_unavailable">Aperçu indisponible</string>
     <string name="previous_copy">Copie précédente</string>
     <string name="next_copy">Copie suivante</string>
@@ -1832,6 +1837,18 @@
     <string name="convert_replace_setting_desc">Le MP4 remplace l’original (dossier, étiquettes, position, vignette) ; l’original reste dans la corbeille pendant %1$s jours.</string>
     <string name="convert_ask_desc">À la fin de la conversion, il vous est demandé si l’original doit être supprimé.</string>
     <string name="convert_keep_both_setting_desc">L’original et la copie MP4 sont conservés.</string>
+    <string name="sec_browser_data">Données de la recherche dans la page</string>
+    <string name="browser_data_hint">Cookies, cache et connexions des pages ouvertes pour chercher une vidéo.</string>
+    <string name="browser_keep_page">À la fermeture de la page</string>
+    <string name="browser_keep_app">À la fermeture de l\'app</string>
+    <string name="browser_keep_hour">Après 1 heure</string>
+    <string name="browser_keep_day">Après 1 jour</string>
+    <string name="browser_keep_week">Après 7 jours</string>
+    <string name="browser_keep_page_desc">Chaque page s\'ouvre vierge : connexions et consentements sont redemandés à chaque fois.</string>
+    <string name="browser_keep_app_desc">Elles restent tant que Cripta est ouverte et sont effacées à sa fermeture.</string>
+    <string name="browser_keep_time_desc">Elles restent même après la fermeture de Cripta et sont effacées ce délai après la dernière page fermée.</string>
+    <string name="browser_clear_now">Effacer maintenant</string>
+    <string name="browser_cleared">Données de la recherche dans la page effacées</string>
     <string name="sec_what_to_include">Éléments à inclure</string>
     <string name="what_to_include_hint">S’applique aux prochaines sauvegardes. La corbeille n’y entre jamais.</string>
     <string name="sec_encrypted_backup">Sauvegarde chiffrée</string>

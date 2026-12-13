@@ -286,6 +286,7 @@ internal fun StatsSheet(stats: VaultStats, filtering: Boolean, folderName: Strin
                         progress = { stats.shown.videos.toFloat() / stats.scope.videos },
                         modifier = Modifier.padding(top = 10.dp).fillMaxWidth().height(6.dp).clip(CircleShape),
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        drawStopIndicator = {},
                     )
                 }
             }

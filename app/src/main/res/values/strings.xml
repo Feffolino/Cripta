@@ -599,7 +599,7 @@
     <string name="dl_find_title">Find the video</string>
     <string name="dl_find_none">No video yet</string>
     <string name="dl_find_maybe">Maybe this one</string>
-    <string name="dl_find_footer">≈: estimated size. The video you pick goes back to Download; the page and its cookies are wiped when you close it.</string>
+    <string name="dl_find_footer">≈: estimated size. The video you pick goes back to Download.</string>
     <string name="dl_find_failed">The downloader can\'t read this link · %1$s</string>
     <string name="dl_find_in_page_short">Find in page</string>
     <string name="dl_size_computing">Working out the sizes…</string>
@@ -619,6 +619,9 @@
     <string name="in_progress_label">In progress</string>
     <string name="dl_waiting_n">Waiting · %1$s</string>
     <string name="dl_finished">Finished</string>
+    <string name="dl_failed_group">Failed</string>
+    <string name="dl_retry_all">Retry all</string>
+    <string name="dl_failed_kept">They stay here, even after closing the app, until you retry or remove them.</string>
     <string name="clear">Clear</string>
     <string name="dl_first_slow">The first download can take a few seconds longer. Protected videos (e.g. paid platforms) can\'t be downloaded.</string>
     <string name="dl_size_unknown">size can\'t be estimated</string>
@@ -997,6 +1000,9 @@
     <string name="open_fullscreen">Open full screen</string>
     <string name="keep_short">Keep</string>
     <string name="bring_into_view">Bring into view</string>
+    <string name="dup_state_keep">To keep</string>
+    <string name="dup_state_delete">To delete</string>
+    <string name="similar_tap_hint">Tap a copy to keep it or to mark it for deletion.</string>
     <string name="recommended_f">recommended</string>
     <plurals name="tags_n">
         <item quantity="one">1 tag</item>
@@ -1061,7 +1067,6 @@
     <string name="keep_only_this">Keep only this one</string>
     <string name="delete_this_copy">Delete this copy</string>
     <string name="copy_x_of_y">Copy %1$s of %2$s</string>
-    <string name="recommended_m">recommended</string>
     <string name="preview_unavailable">Preview not available</string>
     <string name="previous_copy">Previous copy</string>
     <string name="next_copy">Next copy</string>
@@ -1762,6 +1767,18 @@
     <string name="convert_replace_setting_desc">The MP4 takes the original\'s place (folder, tags, position, cover); the original goes to the trash for %1$s days.</string>
     <string name="convert_ask_desc">At the end of the conversion you are asked whether to delete the original.</string>
     <string name="convert_keep_both_setting_desc">Both the original and the MP4 copy stay.</string>
+    <string name="sec_browser_data">Page search data</string>
+    <string name="browser_data_hint">Cookies, cache and sign-ins of the pages opened to find a video.</string>
+    <string name="browser_keep_page">When the page closes</string>
+    <string name="browser_keep_app">When the app closes</string>
+    <string name="browser_keep_hour">After 1 hour</string>
+    <string name="browser_keep_day">After 1 day</string>
+    <string name="browser_keep_week">After 7 days</string>
+    <string name="browser_keep_page_desc">Each page opens clean: sign-ins and consents are asked again every time.</string>
+    <string name="browser_keep_app_desc">Kept while Cripta is open, wiped when it closes.</string>
+    <string name="browser_keep_time_desc">Kept even after Cripta closes, wiped this long after the last page closed.</string>
+    <string name="browser_clear_now">Clear now</string>
+    <string name="browser_cleared">Page search data cleared</string>
     <string name="sec_what_to_include">What to include</string>
     <string name="what_to_include_hint">Applies to the next backups. The trash never goes in.</string>
     <string name="sec_encrypted_backup">Encrypted backup</string>

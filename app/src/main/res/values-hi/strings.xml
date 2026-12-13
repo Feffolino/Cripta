@@ -599,7 +599,7 @@
     <string name="dl_find_title">वीडियो खोजें</string>
     <string name="dl_find_none">अभी कोई वीडियो नहीं</string>
     <string name="dl_find_maybe">शायद यही</string>
-    <string name="dl_find_footer">≈: अनुमानित आकार। चुना गया वीडियो डाउनलोड पर लौटता है; बंद करने पर पेज और उसकी कुकी मिट जाती हैं।</string>
+    <string name="dl_find_footer">≈: अनुमानित आकार। चुना गया वीडियो डाउनलोड पर लौटता है।</string>
     <string name="dl_find_failed">डाउनलोडर यह लिंक नहीं पढ़ सकता · %1$s</string>
     <string name="dl_find_in_page_short">पेज में खोजें</string>
     <string name="dl_size_computing">आकार गिने जा रहे हैं…</string>
@@ -619,6 +619,9 @@
     <string name="in_progress_label">जारी है</string>
     <string name="dl_waiting_n">प्रतीक्षा · %1$s</string>
     <string name="dl_finished">समाप्त</string>
+    <string name="dl_failed_group">विफल</string>
+    <string name="dl_retry_all">सभी दोबारा आज़माएँ</string>
+    <string name="dl_failed_kept">ये यहीं रहते हैं, ऐप बंद करने के बाद भी, जब तक आप इन्हें दोबारा न आज़माएँ या हटा न दें।</string>
     <string name="clear">साफ़ करें</string>
     <string name="dl_first_slow">पहला डाउनलोड कुछ सेकंड अधिक ले सकता है। सुरक्षित वीडियो (जैसे सशुल्क प्लेटफ़ॉर्म) डाउनलोड नहीं हो सकते।</string>
     <string name="dl_size_unknown">आकार का अनुमान नहीं हो सकता</string>
@@ -997,6 +1000,9 @@
     <string name="open_fullscreen">पूरी स्क्रीन में खोलें</string>
     <string name="keep_short">रखें</string>
     <string name="bring_into_view">सामने लाएँ</string>
+    <string name="dup_state_keep">रखी जाएगी</string>
+    <string name="dup_state_delete">हटाई जाएगी</string>
+    <string name="similar_tap_hint">किसी कॉपी को रखने या हटाने के लिए चिह्नित करने के लिए उस पर टैप करें।</string>
     <string name="recommended_f">सुझाई गई</string>
     <plurals name="tags_n">
         <item quantity="one">%1$s टैग</item>
@@ -1061,7 +1067,6 @@
     <string name="keep_only_this">केवल यही रखें</string>
     <string name="delete_this_copy">यह कॉपी हटाएँ</string>
     <string name="copy_x_of_y">कॉपी %1$s/%2$s</string>
-    <string name="recommended_m">सुझाया गया</string>
     <string name="preview_unavailable">पूर्वावलोकन उपलब्ध नहीं</string>
     <string name="previous_copy">पिछली कॉपी</string>
     <string name="next_copy">अगली कॉपी</string>
@@ -1762,6 +1767,18 @@
     <string name="convert_replace_setting_desc">MP4 मूल फ़ाइल की जगह लेता है और फ़ोल्डर, टैग, क्रम व कवर अपनाता है। मूल फ़ाइल %1$s दिन तक कूड़ेदान में रहती है।</string>
     <string name="convert_ask_desc">रूपांतरण के अंत में पूछा जाता है कि मूल फ़ाइल हटानी है या नहीं।</string>
     <string name="convert_keep_both_setting_desc">मूल फ़ाइल और MP4 कॉपी दोनों रहती हैं।</string>
+    <string name="sec_browser_data">पेज में खोज का डेटा</string>
+    <string name="browser_data_hint">वीडियो खोजने के लिए खोले गए पेजों की कुकी, कैश और लॉगिन।</string>
+    <string name="browser_keep_page">पेज बंद होने पर</string>
+    <string name="browser_keep_app">ऐप बंद होने पर</string>
+    <string name="browser_keep_hour">1 घंटे बाद</string>
+    <string name="browser_keep_day">1 दिन बाद</string>
+    <string name="browser_keep_week">7 दिन बाद</string>
+    <string name="browser_keep_page_desc">हर पेज साफ़ खुलता है: लॉगिन और सहमति हर बार दोबारा माँगी जाती है।</string>
+    <string name="browser_keep_app_desc">Cripta खुला रहने तक रहते हैं और बंद करने पर मिट जाते हैं।</string>
+    <string name="browser_keep_time_desc">Cripta बंद करने पर भी रहते हैं और आख़िरी पेज बंद होने के इतने समय बाद मिट जाते हैं।</string>
+    <string name="browser_clear_now">अभी मिटाएँ</string>
+    <string name="browser_cleared">पेज में खोज का डेटा मिटा दिया गया</string>
     <string name="sec_what_to_include">क्या शामिल करें</string>
     <string name="what_to_include_hint">अगले बैकअप पर लागू। कूड़ेदान कभी शामिल नहीं होता।</string>
     <string name="sec_encrypted_backup">एन्क्रिप्ट किया गया बैकअप</string>

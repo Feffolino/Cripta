@@ -308,9 +308,7 @@ class ConversionService : Service() {
                 )
                 downloadQueue.enqueueDownload(job)
                 // Persisted so a waiting link survives the app being killed (resumed at next unlock).
-                downloadQueue.persist(job, org.json.JSONObject()
-                    .put("url", job.url).put("height", job.maxHeight ?: 0).put("folder", job.folderId ?: -1L)
-                    .put("tags", org.json.JSONArray(job.tagIds)).put("stream", job.stream?.toJson() ?: "").put("title", job.title ?: "").toString())
+                downloadQueue.persist(job, com.cripta.app.data.DownloadQueue.payload(job))
             }
             // A worker already running picks the new link up from the queue.
             val start = synchronized(workerLock) { if (downloadWorkerRunning) false else { downloadWorkerRunning = true; true } }
@@ -1525,7 +1523,12 @@ class ConversionService : Service() {
         } finally {
             ytdlpProcessId = null
             currentDownloadId = null
-            withContext(NonCancellable) { downloadQueue.forget(job.id) }
+            withContext(NonCancellable) {
+                // A failed link keeps its record (marked failed) so it is not lost when the app closes.
+                val now = downloadQueue.downloads.value.firstOrNull { it.id == job.id }
+                if (now?.phase == com.cripta.app.data.DownloadPhase.FAILED) downloadQueue.keepFailed(now)
+                else downloadQueue.forget(job.id)
+            }
             withContext(NonCancellable) {
                 produced?.let { repo.shredTempFile(it); it.parentFile?.deleteRecursively() }
             }

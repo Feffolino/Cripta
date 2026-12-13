@@ -38,6 +38,14 @@ enum class TagSortMode { ALPHA, CUSTOM, USED }
  * stays recoverable. ASK: previous behaviour (prompt). KEEP_BOTH: keep both, no prompt.
  */
 enum class ConvertAfter { REPLACE, ASK, KEEP_BOTH }
+
+/**
+ * How long the page search ("Cerca il video nella pagina") keeps its cookies, cache and site
+ * storage: wiped when the page closes, when the app closes, or a while after the last page closed.
+ */
+enum class BrowserKeep(val keepMs: Long?) {
+    PAGE(null), APP(null), HOUR(3_600_000L), DAY(86_400_000L), WEEK(7 * 86_400_000L),
+}
 /** How tags look on covers: round marks with an icon or initial (default), or full-colour pills with the alias. */
 enum class CoverTagStyle { BUBBLE, PILL }
 
@@ -193,6 +201,8 @@ data class Settings(
     val convertAfter: ConvertAfter = ConvertAfter.REPLACE,
     /** False until the user picked (and chose to remember) what happens after a conversion. */
     val convertAfterChosen: Boolean = false,
+    /** How long the page search keeps the sites' cookies, cache and storage. */
+    val browserKeep: BrowserKeep = BrowserKeep.APP,
 )
 
 @Singleton
@@ -241,6 +251,7 @@ class SettingsStore @Inject constructor(
     private val dlHeightKey = intPreferencesKey("dl_height")
     private val convertAfterKey = intPreferencesKey("convert_after")
     private val convertAfterChosenKey = booleanPreferencesKey("convert_after_chosen")
+    private val browserKeepKey = intPreferencesKey("browser_keep")
     private val seekStepKey = intPreferencesKey("seek_step_sec")
     private val gestureKey = booleanPreferencesKey("gesture_controls")
     private val gestureVolumeKey = booleanPreferencesKey("gesture_volume")
@@ -358,6 +369,7 @@ class SettingsStore @Inject constructor(
             trashDays = (p[trashDaysKey] ?: 7).coerceIn(1, 90),
             convertAfter = ConvertAfter.entries.getOrElse(p[convertAfterKey] ?: 0) { ConvertAfter.REPLACE },
             convertAfterChosen = p[convertAfterChosenKey] ?: false,
+            browserKeep = BrowserKeep.entries.getOrElse(p[browserKeepKey] ?: BrowserKeep.APP.ordinal) { BrowserKeep.APP },
             downloadDefaults = DownloadDefaults(
                 folderId = p[dlFolderKey]?.takeIf { it >= 0 },
                 tagIds = p[dlTagsKey].orEmpty().split(',').mapNotNull { it.trim().toLongOrNull() },
@@ -520,6 +532,7 @@ class SettingsStore @Inject constructor(
     suspend fun setRecentTagsCount(v: Int) { context.dataStore.edit { it[recentTagsCountKey] = v.coerceIn(1, 20) } }
     suspend fun setViewerQuickTags(v: Boolean) { context.dataStore.edit { it[quickTagsKey] = v } }
     suspend fun setConvertAfter(v: ConvertAfter) { context.dataStore.edit { it[convertAfterKey] = v.ordinal; it[convertAfterChosenKey] = true } }
+    suspend fun setBrowserKeep(v: BrowserKeep) { context.dataStore.edit { it[browserKeepKey] = v.ordinal } }
     suspend fun setResumePlayback(v: Boolean) { context.dataStore.edit { it[resumeKey] = v } }
     suspend fun setTrashEnabled(v: Boolean) { context.dataStore.edit { it[trashKey] = v } }
     suspend fun setSimilarOnImport(v: Boolean) { context.dataStore.edit { it[similarOnImportKey] = v } }
@@ -609,7 +622,7 @@ class SettingsStore @Inject constructor(
                 swipeCloseKey, splitDetailsKey, holdSpeedOnKey, holdSpeedKey, controlsTimeoutKey)
             "ANALISI" -> listOf(introAnalyzeKey, introQuickKey, introAutoKey, outroAutoKey, facesAnalyzeKey, faceMomentsKey, peopleHomeKey, facesModeKey)
             "SICUREZZA" -> listOf(autoLock, allowShotsKey)
-            "IMPORT" -> listOf(delPolicy, convertAfterKey, convertAfterChosenKey)
+            "IMPORT" -> listOf(delPolicy, convertAfterKey, convertAfterChosenKey, browserKeepKey)
             else -> emptyList()
         }
         if (keys.isNotEmpty()) context.dataStore.edit { p -> keys.forEach { p.remove(it) } }

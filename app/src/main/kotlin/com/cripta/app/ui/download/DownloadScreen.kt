@@ -130,6 +130,7 @@ fun DownloadScreen(
     val existing by vm.existing.collectAsStateWithLifecycle()
     val pending by vm.pendingSharedLink.collectAsStateWithLifecycle()
     val folders by vm.folders.collectAsStateWithLifecycle()
+    val browserKeep by vm.browserKeep.collectAsStateWithLifecycle()
     val tags by vm.tags.collectAsStateWithLifecycle()
     val defaults by vm.defaults.collectAsStateWithLifecycle()
 
@@ -374,7 +375,10 @@ fun DownloadScreen(
     val queue: @Composable ColumnScope.() -> Unit = {
         val running = downloads.filter { phaseGroup(it.phase) == PhaseGroup.RUNNING }
         val waiting = downloads.filter { phaseGroup(it.phase) == PhaseGroup.WAITING }
-        val finished = downloads.filter { it.finished }
+        // Failed links apart from the finished ones: they stay (across restarts too) until tried
+        // again or removed one by one, so "Cancella" never takes a link that still has to be fetched.
+        val failed = downloads.filter { it.phase == DownloadPhase.FAILED }
+        val finished = downloads.filter { it.phase == DownloadPhase.DONE || it.phase == DownloadPhase.CANCELLED }
         fun dest(job: DownloadJob) =
             job.folderId?.let { id -> folders.firstOrNull { it.id == id } }?.let { folderLabel(it, folders) } ?: str(R.string.root)
         val jobs: @Composable (List<DownloadJob>) -> Unit = { list ->
@@ -407,6 +411,17 @@ fun DownloadScreen(
         }
         if (running.isNotEmpty()) { Heading(str(R.string.in_progress_label)); jobs(running) }
         if (waiting.isNotEmpty()) { Heading(str(R.string.dl_waiting_n, waiting.size), Modifier.padding(top = 8.dp)); jobs(waiting) }
+        if (failed.isNotEmpty()) {
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Heading(str(R.string.dl_failed_group), Modifier.weight(1f))
+                if (failed.size > 1) TextButton(onClick = { failed.forEach { vm.retry(ctx, it) } }) {
+                    com.cripta.app.ui.components.ButtonText(str(R.string.dl_retry_all))
+                }
+            }
+            Text(str(R.string.dl_failed_kept), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
+            jobs(failed)
+        }
         if (finished.isNotEmpty()) {
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Heading(str(R.string.dl_finished), Modifier.weight(1f))
@@ -459,7 +474,8 @@ fun DownloadScreen(
             PageVideoFinder(page, Modifier.padding(pad).consumeWindowInsets(pad), brief = vm::briefOf,
                 // The link goes back in the field: opened from a failed link of the queue, the field
                 // was empty, and the stream chosen would have had nothing to be downloaded from.
-                onPick = { url = page.pageUrl; vm.useStream(page.pageUrl, it, heights); findIn = null }, onClose = { findIn = null })
+                onPick = { url = page.pageUrl; vm.useStream(page.pageUrl, it, heights); findIn = null }, onClose = { findIn = null },
+                keep = browserKeep)
         } else if (landscape) {
             // Landscape: the form on the left, the queue on the right, each scrolling on its own.
             Row(
@@ -886,7 +902,7 @@ private fun JobRow(
                 val bar = Modifier.fillMaxWidth().padding(start = 54.dp).height(6.dp).clip(CircleShape)
                 Crossfade(job.phase == DownloadPhase.DOWNLOADING, animationSpec = Motion.enter(), label = "jobBar") { determinate ->
                     if (determinate) LinearProgressIndicator(progress = { smooth }, modifier = bar,
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHigh, drawStopIndicator = {})
                     else LinearProgressIndicator(bar, trackColor = MaterialTheme.colorScheme.surfaceContainerHigh)
                 }
             }

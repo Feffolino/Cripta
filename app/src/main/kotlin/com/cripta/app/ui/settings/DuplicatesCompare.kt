@@ -397,6 +397,9 @@ private fun SimilarPage(
     }
     val details: @Composable (Modifier) -> Unit = { m ->
         Column(m, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // What a tap on a copy does, said once above them.
+            Text(str(R.string.similar_tap_hint), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(g.candidates, key = { it.file.id }) { c ->
                     val on = c.file.id in keep
@@ -427,8 +430,12 @@ private fun SimilarPage(
                                     tint = if (on) MaterialTheme.colorScheme.onPrimary else Color.White)
                             }
                         }
-                        Text(if (on) str(R.string.keep_short) else str(R.string.delete), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp),
-                            color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        // The copy's state, not a button: "Elimina" under a copy read as a delete
+                        // that had already happened or would on a tap.
+                        Text(if (on) str(R.string.dup_state_keep) else str(R.string.dup_state_delete), style = MaterialTheme.typography.bodySmall,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp),
+                            color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
                         // How many tags each copy carries helps pick the one to keep (the DS dropped it).
                         Text(listOfNotNull(if (best) str(R.string.recommended_f) else null,
                             if (c.tags.isEmpty()) str(R.string.no_tags_lower) else plural(R.plurals.tags_n, c.tags.size)).joinToString(" · "),
@@ -777,7 +784,7 @@ private fun GroupCard(
             val reclaim = total - group.best.file.sizeBytes
             Text(
                 str(R.string.copies_total_reclaim, group.candidates.size, formatBytes(total), formatBytes(reclaim)),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() },
             )
             Row(verticalAlignment = Alignment.Top) {
@@ -921,13 +928,15 @@ private fun CandidateCard(
                     }
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                com.cripta.app.ui.components.FilledTonalButton(onClick = onKeep, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
-                    com.cripta.app.ui.components.ButtonText(str(R.string.keep_only_this), style = MaterialTheme.typography.labelMedium)
+            // Both choices as buttons that say what they do, at the buttons' own size: a small label
+            // beside a bare bin read as one action and a decoration.
+            Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.cripta.app.ui.components.FilledTonalButton(onClick = onKeep, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp)) {
+                    com.cripta.app.ui.components.ButtonText(str(R.string.keep_only_this))
                 }
-                IconButton(onClick = onDelete) {
-                    Icon(CriptaIcons.Delete, str(R.string.delete_this_copy), tint = MaterialTheme.colorScheme.error)
-                }
+                com.cripta.app.ui.components.DestructiveButton(str(R.string.delete_this_copy), onClick = onDelete,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
             }
         }
     }
@@ -966,7 +975,7 @@ private fun PreviewDialog(
                                 str(R.string.copy_x_of_y, index + 1, group.candidates.size),
                                 c.resolution?.let { "${it.first}×${it.second}" },
                                 formatBytes(c.file.sizeBytes),
-                                if (best) str(R.string.recommended_m) else null,
+                                if (best) str(R.string.recommended_f) else null,
                             ).joinToString(" · "),
                             color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.labelMedium,
                         )

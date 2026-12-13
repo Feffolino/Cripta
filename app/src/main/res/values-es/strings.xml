@@ -622,7 +622,7 @@
     <string name="dl_find_title">Buscar el vídeo</string>
     <string name="dl_find_none">Aún no hay vídeos</string>
     <string name="dl_find_maybe">Quizá sea este</string>
-    <string name="dl_find_footer">≈: tamaño estimado. El vídeo elegido vuelve a la descarga; la página y sus cookies se borran al cerrarla.</string>
+    <string name="dl_find_footer">≈: tamaño estimado. El vídeo elegido vuelve a la descarga.</string>
     <string name="dl_find_failed">El descargador no puede leer este enlace · %1$s</string>
     <string name="dl_find_in_page_short">Buscar en la página</string>
     <string name="dl_size_computing">Calculando los tamaños…</string>
@@ -642,6 +642,9 @@
     <string name="in_progress_label">En curso</string>
     <string name="dl_waiting_n">En espera · %1$s</string>
     <string name="dl_finished">Finalizadas</string>
+    <string name="dl_failed_group">Fallidas</string>
+    <string name="dl_retry_all">Reintentar todas</string>
+    <string name="dl_failed_kept">Se quedan aquí, incluso al cerrar la app, hasta que las reintentes o las quites.</string>
     <string name="clear">Vaciar</string>
     <string name="dl_first_slow">La primera descarga puede tardar unos segundos más. Los vídeos protegidos (p. ej., de plataformas de pago) no se pueden descargar.</string>
     <string name="dl_size_unknown">no se puede estimar el tamaño</string>
@@ -1040,6 +1043,9 @@
     <string name="open_fullscreen">Abrir a pantalla completa</string>
     <string name="keep_short">Conservar</string>
     <string name="bring_into_view">Traer a la vista</string>
+    <string name="dup_state_keep">Se conserva</string>
+    <string name="dup_state_delete">Se elimina</string>
+    <string name="similar_tap_hint">Toca una copia para conservarla o marcarla para eliminar.</string>
     <string name="recommended_f">recomendada</string>
     <plurals name="tags_n">
         <item quantity="one">1 etiqueta</item>
@@ -1108,7 +1114,6 @@
     <string name="keep_only_this">Conservar solo esta</string>
     <string name="delete_this_copy">Eliminar esta copia</string>
     <string name="copy_x_of_y">Copia %1$s de %2$s</string>
-    <string name="recommended_m">recomendado</string>
     <string name="preview_unavailable">Vista previa no disponible</string>
     <string name="previous_copy">Copia anterior</string>
     <string name="next_copy">Copia siguiente</string>
@@ -1832,6 +1837,18 @@
     <string name="convert_replace_setting_desc">El MP4 ocupa el lugar del original (carpeta, etiquetas, posición, portada); el original va a la papelera durante %1$s días.</string>
     <string name="convert_ask_desc">Al terminar la conversión se te pregunta si quieres eliminar el original.</string>
     <string name="convert_keep_both_setting_desc">Se conservan tanto el original como la copia MP4.</string>
+    <string name="sec_browser_data">Datos de la búsqueda en la página</string>
+    <string name="browser_data_hint">Cookies, caché e inicios de sesión de las páginas abiertas para buscar un vídeo.</string>
+    <string name="browser_keep_page">Al cerrar la página</string>
+    <string name="browser_keep_app">Al cerrar la app</string>
+    <string name="browser_keep_hour">Tras 1 hora</string>
+    <string name="browser_keep_day">Tras 1 día</string>
+    <string name="browser_keep_week">Tras 7 días</string>
+    <string name="browser_keep_page_desc">Cada página se abre limpia: los inicios de sesión y consentimientos se piden cada vez.</string>
+    <string name="browser_keep_app_desc">Se guardan mientras Cripta está abierta y se borran al cerrarla.</string>
+    <string name="browser_keep_time_desc">Se guardan aunque cierres Cripta y se borran pasado este tiempo desde la última página cerrada.</string>
+    <string name="browser_clear_now">Borrar ahora</string>
+    <string name="browser_cleared">Datos de la búsqueda en la página borrados</string>
     <string name="sec_what_to_include">Qué incluir</string>
     <string name="what_to_include_hint">Vale para las próximas copias. La papelera nunca entra.</string>
     <string name="sec_encrypted_backup">Copia de seguridad cifrada</string>

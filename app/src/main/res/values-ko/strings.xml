@@ -576,7 +576,7 @@
     <string name="dl_find_title">동영상 찾기</string>
     <string name="dl_find_none">아직 동영상이 없습니다</string>
     <string name="dl_find_maybe">아마 이것</string>
-    <string name="dl_find_footer">≈: 예상 크기. 선택한 동영상은 다운로드로 돌아갑니다. 페이지와 쿠키는 닫으면 지워집니다.</string>
+    <string name="dl_find_footer">≈: 예상 크기. 선택한 동영상은 다운로드로 돌아갑니다.</string>
     <string name="dl_find_failed">다운로더가 이 링크를 읽을 수 없습니다 · %1$s</string>
     <string name="dl_find_in_page_short">페이지에서 찾기</string>
     <string name="dl_size_computing">크기 계산 중…</string>
@@ -596,6 +596,9 @@
     <string name="in_progress_label">진행 중</string>
     <string name="dl_waiting_n">대기 중 · %1$s</string>
     <string name="dl_finished">완료</string>
+    <string name="dl_failed_group">실패</string>
+    <string name="dl_retry_all">모두 다시 시도</string>
+    <string name="dl_failed_kept">앱을 닫아도 다시 시도하거나 삭제할 때까지 여기에 남습니다.</string>
     <string name="clear">지우기</string>
     <string name="dl_first_slow">첫 다운로드는 몇 초 더 걸릴 수 있습니다. 유료 플랫폼 등 보호된 동영상은 다운로드할 수 없습니다.</string>
     <string name="dl_size_unknown">크기 추정 불가</string>
@@ -954,6 +957,9 @@
     <string name="open_fullscreen">전체 화면으로 열기</string>
     <string name="keep_short">유지</string>
     <string name="bring_into_view">화면에 표시</string>
+    <string name="dup_state_keep">남김</string>
+    <string name="dup_state_delete">삭제</string>
+    <string name="similar_tap_hint">사본을 탭해 남기거나 삭제로 표시하세요.</string>
     <string name="recommended_f">추천</string>
     <plurals name="tags_n">
         <item quantity="other">태그 %1$s개</item>
@@ -1014,7 +1020,6 @@
     <string name="keep_only_this">이 사본만 유지</string>
     <string name="delete_this_copy">이 사본 삭제</string>
     <string name="copy_x_of_y">사본 %1$s/%2$s</string>
-    <string name="recommended_m">추천</string>
     <string name="preview_unavailable">미리보기 이용 불가</string>
     <string name="previous_copy">이전 사본</string>
     <string name="next_copy">다음 사본</string>
@@ -1692,6 +1697,18 @@
     <string name="convert_replace_setting_desc">MP4가 원본의 폴더, 태그, 위치, 표지를 이어받아 대체합니다. 원본은 휴지통에 %1$s일간 보관합니다.</string>
     <string name="convert_ask_desc">변환이 끝나면 원본을 삭제할지 묻습니다.</string>
     <string name="convert_keep_both_setting_desc">원본과 MP4 사본을 모두 유지합니다.</string>
+    <string name="sec_browser_data">페이지 검색 데이터</string>
+    <string name="browser_data_hint">동영상을 찾으려고 연 페이지의 쿠키, 캐시, 로그인 정보입니다.</string>
+    <string name="browser_keep_page">페이지를 닫을 때</string>
+    <string name="browser_keep_app">앱을 닫을 때</string>
+    <string name="browser_keep_hour">1시간 후</string>
+    <string name="browser_keep_day">1일 후</string>
+    <string name="browser_keep_week">7일 후</string>
+    <string name="browser_keep_page_desc">페이지가 매번 깨끗하게 열리며 로그인과 동의를 매번 다시 요청합니다.</string>
+    <string name="browser_keep_app_desc">Cripta가 열려 있는 동안 유지되고 닫으면 지워집니다.</string>
+    <string name="browser_keep_time_desc">Cripta를 닫아도 유지되며 마지막 페이지를 닫고 이 시간이 지나면 지워집니다.</string>
+    <string name="browser_clear_now">지금 지우기</string>
+    <string name="browser_cleared">페이지 검색 데이터를 지웠습니다</string>
     <string name="sec_what_to_include">포함할 항목</string>
     <string name="what_to_include_hint">다음 백업부터 적용됩니다. 휴지통은 포함하지 않습니다.</string>
     <string name="sec_encrypted_backup">암호화 백업</string>

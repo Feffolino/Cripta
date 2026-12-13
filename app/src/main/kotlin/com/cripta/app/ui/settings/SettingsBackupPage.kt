@@ -95,6 +95,7 @@ internal fun PassphraseDialog(title: String, creating: Boolean, onConfirm: (Stri
                 androidx.compose.material3.LinearProgressIndicator(
                     progress = { (pass.length.toFloat() / minLen).coerceAtMost(1f) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    drawStopIndicator = {},
                 )
                 if (creating) {
                     com.cripta.app.ui.components.CriptaTextField(

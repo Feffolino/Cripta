@@ -645,7 +645,7 @@
     <string name="dl_find_title">Найти видео</string>
     <string name="dl_find_none">Видео пока нет</string>
     <string name="dl_find_maybe">Возможно, это оно</string>
-    <string name="dl_find_footer">≈: примерный размер. Выбранное видео вернётся к загрузке; страница и её cookie удаляются при закрытии.</string>
+    <string name="dl_find_footer">≈: примерный размер. Выбранное видео вернётся к загрузке.</string>
     <string name="dl_find_failed">Загрузчик не может прочитать эту ссылку · %1$s</string>
     <string name="dl_find_in_page_short">Найти на странице</string>
     <string name="dl_size_computing">Расчёт размеров…</string>
@@ -665,6 +665,9 @@
     <string name="in_progress_label">Выполняется</string>
     <string name="dl_waiting_n">Ожидание · %1$s</string>
     <string name="dl_finished">Завершено</string>
+    <string name="dl_failed_group">С ошибкой</string>
+    <string name="dl_retry_all">Повторить все</string>
+    <string name="dl_failed_kept">Они остаются здесь, даже после закрытия приложения, пока вы не повторите или не удалите их.</string>
     <string name="clear">Очистить</string>
     <string name="dl_first_slow">Первое скачивание может занять на несколько секунд больше. Защищённые видео (например, с платных платформ) скачать нельзя.</string>
     <string name="dl_size_unknown">размер нельзя оценить</string>
@@ -1083,6 +1086,9 @@
     <string name="open_fullscreen">Открыть во весь экран</string>
     <string name="keep_short">Оставить</string>
     <string name="bring_into_view">Показать</string>
+    <string name="dup_state_keep">Остаётся</string>
+    <string name="dup_state_delete">Будет удалена</string>
+    <string name="similar_tap_hint">Нажмите на копию, чтобы оставить её или отметить для удаления.</string>
     <string name="recommended_f">рекомендуемая</string>
     <plurals name="tags_n">
         <item quantity="one">%1$s метка</item>
@@ -1155,7 +1161,6 @@
     <string name="keep_only_this">Оставить только эту</string>
     <string name="delete_this_copy">Удалить эту копию</string>
     <string name="copy_x_of_y">Копия %1$s из %2$s</string>
-    <string name="recommended_m">рекомендуемый</string>
     <string name="preview_unavailable">Предпросмотр недоступен</string>
     <string name="previous_copy">Предыдущая копия</string>
     <string name="next_copy">Следующая копия</string>
@@ -1902,6 +1907,18 @@
     <string name="convert_replace_setting_desc">MP4 занимает место оригинала (папка, метки, позиция, обложка); оригинал попадает в корзину на %1$s дн.</string>
     <string name="convert_ask_desc">После конвертации появится вопрос об удалении оригинала.</string>
     <string name="convert_keep_both_setting_desc">Останутся и оригинал, и копия MP4.</string>
+    <string name="sec_browser_data">Данные поиска на странице</string>
+    <string name="browser_data_hint">Cookie, кеш и входы на страницах, открытых для поиска видео.</string>
+    <string name="browser_keep_page">При закрытии страницы</string>
+    <string name="browser_keep_app">При закрытии приложения</string>
+    <string name="browser_keep_hour">Через 1 час</string>
+    <string name="browser_keep_day">Через 1 день</string>
+    <string name="browser_keep_week">Через 7 дней</string>
+    <string name="browser_keep_page_desc">Каждая страница открывается с чистого листа: входы и согласия запрашиваются каждый раз.</string>
+    <string name="browser_keep_app_desc">Хранятся, пока Cripta открыта, и удаляются при её закрытии.</string>
+    <string name="browser_keep_time_desc">Хранятся и после закрытия Cripta и удаляются через это время после закрытия последней страницы.</string>
+    <string name="browser_clear_now">Очистить сейчас</string>
+    <string name="browser_cleared">Данные поиска на странице удалены</string>
     <string name="sec_what_to_include">Что включать</string>
     <string name="what_to_include_hint">Действует для следующих копий. Корзина никогда не входит.</string>
     <string name="sec_encrypted_backup">Зашифрованная резервная копия</string>

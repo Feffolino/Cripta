@@ -564,11 +564,19 @@ class MainActivity : FragmentActivity() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(screenOff) }
+        // The app's last screen closing (not a rotation): the page search's data may go now.
+        if (isFinishing && !isChangingConfigurations) {
+            settings.lastRead?.browserKeep?.let { com.cripta.app.ui.download.BrowserData.appClosing(this, it) }
+        }
         super.onDestroy()
     }
 
     override fun onStart() {
         super.onStart()
+        // Page search data left by a closed process or older than the chosen time goes now.
+        lifecycleScope.launch {
+            com.cripta.app.ui.download.BrowserData.expireIfDue(this@MainActivity, settings.settings.first().browserKeep)
+        }
         val fromPicker = awaitingResult && !screenOffInPicker
         awaitingResult = false
         screenOffInPicker = false

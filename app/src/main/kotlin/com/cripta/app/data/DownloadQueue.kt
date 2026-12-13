@@ -77,7 +77,9 @@ data class DownloadJob(
 /**
  * The downloader queue, kept in memory for the whole process: the screen shows it, the background
  * service works through it. A waiting link also has a pending job in the database (so it survives
- * the process being killed); removing the link drops that job too.
+ * the process being killed); removing the link drops that job too. A link that failed keeps its
+ * record, marked failed ([keepFailed]): at the next start it comes back to the list as failed, to
+ * try again, instead of being lost with the app closed.
  */
 @Singleton
 class DownloadQueue @Inject constructor(private val repo: VaultRepository) {
@@ -93,7 +95,18 @@ class DownloadQueue @Inject constructor(private val repo: VaultRepository) {
     /** The downloader queue, oldest first: running, waiting and recently finished links. */
     val downloads: StateFlow<List<DownloadJob>> = _downloads
 
-    fun enqueueDownload(job: DownloadJob) = _downloads.update { it + job }
+    /**
+     * Add [job] to the list. A failed entry of the same link goes (with its record): queued again,
+     * from "Riprova" in the list or in the notification, it is the same link, not a second one.
+     */
+    fun enqueueDownload(job: DownloadJob) {
+        val stale = synchronized(this) {
+            val old = _downloads.value.filter { it.id != job.id && it.url == job.url && it.phase == DownloadPhase.FAILED }
+            _downloads.update { list -> list.filterNot { e -> old.any { it.id == e.id } } + job }
+            old
+        }
+        if (stale.isNotEmpty()) scope.launch { stale.forEach { forget(it.id) } }
+    }
 
     /**
      * Save [job]'s record ([payload]) so a waiting link survives the app being killed. Not written
@@ -109,6 +122,16 @@ class DownloadQueue @Inject constructor(private val repo: VaultRepository) {
 
     /** Drop [id]'s saved record, after any write of it still waiting. */
     suspend fun forget(id: String) = records.withLock { repo.deletePendingJob(id) }
+
+    /**
+     * Keep the record of [job], which failed, marked so: the next start lists it as failed instead
+     * of downloading it again on its own. Not written when the link left the list meanwhile.
+     */
+    suspend fun keepFailed(job: DownloadJob) = records.withLock {
+        if (_downloads.value.any { it.id == job.id && it.phase == DownloadPhase.FAILED }) {
+            repo.putPendingJob(job.id, "download", payload(job, failed = true))
+        }
+    }
 
     fun updateDownload(id: String, f: (DownloadJob) -> DownloadJob) =
         _downloads.update { list -> list.map { if (it.id == id) f(it) else it } }
@@ -128,5 +151,17 @@ class DownloadQueue @Inject constructor(private val repo: VaultRepository) {
         _downloads.update { list -> list.filterNot { it.id == id && !it.active } }
         if (removable) scope.launch { forget(id) }
     }
-    fun clearFinishedDownloads() = _downloads.update { list -> list.filterNot { it.finished } }
+    /** Clear the done and cancelled links; failed ones stay until tried again or removed one by one. */
+    fun clearFinishedDownloads() = _downloads.update { list ->
+        list.filterNot { it.phase == DownloadPhase.DONE || it.phase == DownloadPhase.CANCELLED }
+    }
+
+    companion object {
+        /** [job]'s saved record: its link, choices and, once [failed], why it failed. */
+        fun payload(job: DownloadJob, failed: Boolean = false): String = org.json.JSONObject()
+            .put("url", job.url).put("height", job.maxHeight ?: 0).put("folder", job.folderId ?: -1L)
+            .put("tags", org.json.JSONArray(job.tagIds)).put("stream", job.stream?.toJson() ?: "").put("title", job.title ?: "")
+            .apply { if (failed) put("failed", true).put("message", job.message ?: "") }
+            .toString()
+    }
 }

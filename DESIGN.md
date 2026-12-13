@@ -211,13 +211,21 @@ Tags and folders show Fluent Emoji Flat instead, in colour (see Components).
 - **Similar media** (Impostazioni › Spazio e pulizia, "Ricerca approfondita"): one group per
   page, full screen, swiped up like "Da sistemare". The copy in view takes the free space (tap: the
   viewer, full screen, swiping through the group); under it name and figures, never on the
-  picture. The copies in a row, each kept (ring and tick) or deleted (bin): a tap switches it and
+  picture. A line says what a tap on a copy does; then the copies in a row, each kept (ring, tick,
+  "Da tenere" in the accent) or deleted (bin, "Da eliminare" in the error colour; states, never
+  worded as actions): a tap switches it and
   puts it in view, a long press only shows it; the suggested one starts kept. Then the tags the
   kept copy will have (those coming from deleted copies marked +), "Perché è consigliata" (the
   suggested copy against another: "Conta di più", then "Anche", tags that never decide, the slide
   comparison and both in the viewer), "Tieni N, elimina M" across the width and "Non sono
   simili" (remembered: never grouped again). No confirmation with the trash on, "Annulla" at the
   bottom; the last page says what was freed.
+- **Exact duplicates** (same place): each group a `titleMedium` heading ("N copie identiche · size ·
+  recuperabili …"), the suggested copy and why, the copies side by side, each with two full-size
+  buttons under it, "Tieni solo questa" (tonal) and "Elimina questa copia" (`DestructiveButton`),
+  never a bare bin; the group's one filled button keeps the suggested copy. Copies are feminine in
+  Italian throughout ("consigliata"). The duplicate pages are dialogs: they are drawn only while
+  Settings is the current page, so a video opened from them (the viewer) is never covered.
 - **Folders** (`FolderMosaic`): a stack — the cover in front (chosen from the folder menu,
   "Scegli la copertina", else the newest file), the next two pictures peeking above it, veiled by
   the folder's container tone (60% the far one, 45% the near one; the container alone when there
@@ -357,7 +365,11 @@ Tags and folders show Fluent Emoji Flat instead, in colour (see Components).
   button). The passphrase dialog shows a bar filling up to the minimum length.
 - **Downloader**: link field first (paste inside it), the analysed video as a 16:9 cover with title,
   quality as a grid of three options per row with the size under each, destination as two plain rows
-  opening sheets, one wide button; the queue grouped under In corso / In attesa / Finiti, each entry
+  opening sheets, one wide button; the queue grouped under In corso / In attesa / Non riusciti /
+  Finiti. Failed links stay, across restarts too (their record is kept marked failed and comes back
+  as failed at the next unlock, never downloaded on its own), until retried or removed one by one:
+  "Cancella" by Finiti takes only done and cancelled links, "Riprova tutti" sits by Non riusciti
+  with two or more, and a link queued again replaces its failed entry. Each entry
   named by its video's title, else by the part of its link the other links of its site do not share,
   then the site ("first-title · site.com"; `queueLabel`), never the link cut at its end. When
   the analysis fails, under the field: why, one line in `error` with its icon ("Il downloader non
@@ -380,8 +392,11 @@ Tags and folders show Fluent Emoji Flat instead, in colour (see Components).
   · ≈ 1,8 GB" (length, picture, estimated size of the best quality), under it the site and the
   file, "Forse è questo" in `primary` before them on the longest stream read; "Durata e peso non
   leggibili" (muted, the mark too) when it cannot be read, the row still tappable. A caption
-  ends the list: the "≈" is an estimate, the video goes back to Download, page and cookies are
-  wiped on closing. In landscape the page takes the left at full height and the streams are listed
+  ends the list: the "≈" is an estimate, the video goes back to Download, and how long the
+  sites' data stays (the sentence of the setting). Cookies, cache and site storage are kept as
+  Impostazioni › Import e conversione › "Dati della ricerca nella pagina" says (`BrowserKeep`,
+  `BrowserData`): when the page closes, when the app closes (default; a killed process counts, checked
+  at the next start), or 1 hour / 1 day / 7 days after the last page closed; "Cancella ora" wipes them. In landscape the page takes the left at full height and the streams are listed
   in a 360dp panel on its right (28dp corners on its left side, its rows filling its height), as Download keeps its queue on the right. The streams are read one at a time and only while their row is on screen,
   each reading being a yt-dlp process. The page presents itself as a browser, not an Android
   WebView, which many players refuse to start in, and opens no other window: a popup (an

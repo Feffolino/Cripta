@@ -576,7 +576,7 @@
     <string name="dl_find_title">查找视频</string>
     <string name="dl_find_none">还没有视频</string>
     <string name="dl_find_maybe">可能是这个</string>
-    <string name="dl_find_footer">≈：估计大小。选中的视频会回到下载；页面和 Cookie 在关闭时清除。</string>
+    <string name="dl_find_footer">≈：估计大小。选中的视频会回到下载。</string>
     <string name="dl_find_failed">下载器无法读取此链接 · %1$s</string>
     <string name="dl_find_in_page_short">在页面中查找</string>
     <string name="dl_size_computing">正在计算大小…</string>
@@ -596,6 +596,9 @@
     <string name="in_progress_label">进行中</string>
     <string name="dl_waiting_n">等待中 · %1$s</string>
     <string name="dl_finished">已完成</string>
+    <string name="dl_failed_group">失败</string>
+    <string name="dl_retry_all">全部重试</string>
+    <string name="dl_failed_kept">即使关闭应用也会留在这里，直到你重试或移除。</string>
     <string name="clear">清除</string>
     <string name="dl_first_slow">首次下载可能需要多等几秒。无法下载受保护的视频，例如付费平台的视频。</string>
     <string name="dl_size_unknown">无法估算大小</string>
@@ -954,6 +957,9 @@
     <string name="open_fullscreen">全屏打开</string>
     <string name="keep_short">保留</string>
     <string name="bring_into_view">滚动到此处</string>
+    <string name="dup_state_keep">保留</string>
+    <string name="dup_state_delete">删除</string>
+    <string name="similar_tap_hint">点按副本可保留或标记为删除。</string>
     <string name="recommended_f">推荐</string>
     <plurals name="tags_n">
         <item quantity="other">%1$s 个标签</item>
@@ -1014,7 +1020,6 @@
     <string name="keep_only_this">仅保留此副本</string>
     <string name="delete_this_copy">删除此副本</string>
     <string name="copy_x_of_y">副本 %1$s/%2$s</string>
-    <string name="recommended_m">推荐</string>
     <string name="preview_unavailable">无法预览</string>
     <string name="previous_copy">上一个副本</string>
     <string name="next_copy">下一个副本</string>
@@ -1692,6 +1697,18 @@
     <string name="convert_replace_setting_desc">MP4 将替代原文件，继承文件夹、标签、位置和封面；原文件将在回收站中保留 %1$s 天。</string>
     <string name="convert_ask_desc">转换完成后，询问是否删除原文件。</string>
     <string name="convert_keep_both_setting_desc">保留原文件和 MP4 副本。</string>
+    <string name="sec_browser_data">页面搜索数据</string>
+    <string name="browser_data_hint">为查找视频而打开的页面的 Cookie、缓存和登录信息。</string>
+    <string name="browser_keep_page">关闭页面时</string>
+    <string name="browser_keep_app">关闭应用时</string>
+    <string name="browser_keep_hour">1 小时后</string>
+    <string name="browser_keep_day">1 天后</string>
+    <string name="browser_keep_week">7 天后</string>
+    <string name="browser_keep_page_desc">每个页面都以全新状态打开：每次都要重新登录和同意。</string>
+    <string name="browser_keep_app_desc">在 Cripta 打开期间保留，关闭时清除。</string>
+    <string name="browser_keep_time_desc">关闭 Cripta 后仍会保留，在最后一个页面关闭后经过该时间清除。</string>
+    <string name="browser_clear_now">立即清除</string>
+    <string name="browser_cleared">页面搜索数据已清除</string>
     <string name="sec_what_to_include">备份内容</string>
     <string name="what_to_include_hint">适用于之后的备份。回收站永远不会包含在内。</string>
     <string name="sec_encrypted_backup">加密备份</string>

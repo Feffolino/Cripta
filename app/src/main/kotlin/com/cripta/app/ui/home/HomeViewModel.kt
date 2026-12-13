@@ -137,6 +137,21 @@ class HomeViewModel @Inject constructor(
                         val tags = o.optJSONArray("tags")?.let { a -> (0 until a.length()).map { a.getLong(it) } }.orEmpty()
                         val height = o.optInt("height", 0).takeIf { it > 0 }
                         val folder = o.optLong("folder", -1L).takeIf { it >= 0 }
+                        // A link that failed before the app closed: back in the list as failed, with
+                        // "Riprova", never downloaded again on its own.
+                        if (o.optBoolean("failed")) {
+                            // Blank, or the same link already waiting again: nothing to bring back.
+                            if (url.isBlank() || queued.any { it.url == url }) { repo.deletePendingJob(job.id); continue }
+                            if (downloadQueue.downloads.value.none { it.id == job.id }) downloadQueue.enqueueDownload(
+                                com.cripta.app.data.DownloadJob(
+                                    id = job.id, url = url, maxHeight = height, folderId = folder, tagIds = tags,
+                                    phase = com.cripta.app.data.DownloadPhase.FAILED,
+                                    message = o.optString("message").takeIf { it.isNotBlank() },
+                                    stream = com.cripta.app.data.StreamSource.fromJson(o.optString("stream")),
+                                    title = o.optString("title").takeIf { it.isNotBlank() },
+                                ))
+                            continue
+                        }
                         // Blank, or an older record of the same link queued again meanwhile with the same
                         // quality, folder and tags. Queued again otherwise, it is another request: the
                         // record was dropped, and its own choices with it.

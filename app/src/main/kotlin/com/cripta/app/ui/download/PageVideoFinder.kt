@@ -6,7 +6,6 @@ import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
-import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
@@ -199,7 +198,8 @@ internal fun PageSearchReload(search: PageSearch) {
  * serve it ([onPick]).
  *
  * The page runs its own scripts, so it gets nothing of the app: no access to files, no other
- * windows, only web links followed. Cookies, cache and storage are wiped when it closes.
+ * windows, only web links followed. Cookies, cache and storage are kept as [keep] says
+ * ([BrowserData]): wiped when it closes, when the app closes, or a while after.
  *
  * A page pushed over Download: its title, address and stop/reload are Download's top bar
  * ([PageSearchAddress], [PageSearchReload]); the page fills the rest, a thin bar over its top edge
@@ -217,6 +217,7 @@ internal fun PageVideoFinder(
     brief: suspend (StreamSource) -> StreamBrief?,
     onPick: (StreamSource) -> Unit,
     onClose: () -> Unit,
+    keep: com.cripta.app.data.BrowserKeep = com.cripta.app.data.BrowserKeep.PAGE,
 ) {
     val found = remember { mutableStateListOf<StreamSource>() }
     // What each stream turned out to be once read: absent until then, null when it could not be.
@@ -226,9 +227,14 @@ internal fun PageVideoFinder(
     // list is read, a few seconds at most the first time it is fetched.
     val ads = remember { java.util.concurrent.atomic.AtomicReference<AdFilter?>() }
     val adsRead = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
-    val cacheDir = androidx.compose.ui.platform.LocalContext.current.cacheDir
+    val appCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val cacheDir = appCtx.cacheDir
+    val keepNow by androidx.compose.runtime.rememberUpdatedState(keep)
     LaunchedEffect(Unit) {
         val list = async { EasyList.filter(cacheDir) }
+        // What an earlier page left and is now due goes before this one loads.
+        BrowserData.expireIfDueAndWait(appCtx, keepNow)
+        BrowserData.opened(appCtx)
         ads.set(withTimeoutOrNull(6_000) { list.await() })
         adsRead.set(true)
         search.web?.loadUrl(search.pageUrl)
@@ -238,10 +244,9 @@ internal fun PageVideoFinder(
     BackHandler { search.web?.takeIf { it.canGoBack() }?.goBack() ?: onClose() }
     DisposableEffect(Unit) {
         onDispose {
-            search.web?.run { stopLoading(); loadUrl("about:blank"); clearHistory(); clearCache(true); clearFormData(); destroy() }
+            search.web?.run { stopLoading(); loadUrl("about:blank"); clearHistory(); clearFormData(); destroy() }
             search.web = null
-            CookieManager.getInstance().removeAllCookies(null)
-            WebStorage.getInstance().deleteAllData()
+            BrowserData.closed(appCtx, keepNow)
         }
     }
 
@@ -343,13 +348,13 @@ internal fun PageVideoFinder(
     if (landscape) {
         Row(modifier.fillMaxSize()) {
             page(Modifier.weight(1f).fillMaxHeight())
-            FoundSheet(found, briefs, brief, side = true, onPick = pick,
+            FoundSheet(found, briefs, brief, side = true, onPick = pick, keep = keep,
                 modifier = Modifier.padding(start = 8.dp).width(360.dp).fillMaxHeight())
         }
     } else {
         Column(modifier.fillMaxSize()) {
             page(Modifier.fillMaxWidth().weight(1f))
-            FoundSheet(found, briefs, brief, side = false, onPick = pick, modifier = Modifier.fillMaxWidth())
+            FoundSheet(found, briefs, brief, side = false, onPick = pick, keep = keep, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -369,6 +374,7 @@ private fun FoundSheet(
     side: Boolean,
     onPick: (StreamSource) -> Unit,
     modifier: Modifier = Modifier,
+    keep: com.cripta.app.data.BrowserKeep = com.cripta.app.data.BrowserKeep.PAGE,
 ) {
     val likely = likelyStream(found.map { it.url }) { u -> briefs[u]?.durationSec?.takeIf { it > 0 } }
     if (side) {
@@ -382,7 +388,7 @@ private fun FoundSheet(
                 if (none) NothingYet(Modifier.padding(top = 24.dp))
                 else Column(Modifier.fillMaxSize().padding(top = 18.dp)) {
                     FoundHeading(found.size, MaterialTheme.typography.titleSmall, Modifier.padding(horizontal = 16.dp).padding(bottom = 6.dp))
-                    FoundList(found, briefs, brief, likely, onPick, Modifier.weight(1f))
+                    FoundList(found, briefs, brief, likely, onPick, Modifier.weight(1f), keep = keep)
                 }
             }
         }
@@ -425,7 +431,7 @@ private fun FoundSheet(
         com.cripta.app.ui.components.CriptaSheet(onDismissRequest = { choosing = false }) {
             val afterClose = com.cripta.app.ui.components.rememberSheetAction()
             FoundHeading(found.size, MaterialTheme.typography.titleMedium, Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp))
-            FoundList(found, briefs, brief, likely, onPick = { s -> afterClose { choosing = false; onPick(s) } })
+            FoundList(found, briefs, brief, likely, onPick = { s -> afterClose { choosing = false; onPick(s) } }, keep = keep)
         }
     }
 }
@@ -463,13 +469,14 @@ private fun FoundList(
     likely: String?,
     onPick: (StreamSource) -> Unit,
     modifier: Modifier = Modifier,
+    keep: com.cripta.app.data.BrowserKeep = com.cripta.app.data.BrowserKeep.PAGE,
 ) {
     LazyColumn(modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 16.dp)) {
         items(found, key = { it.url }) { s ->
             StreamRow(s, briefs, brief, likely = s.url == likely, modifier = Modifier.animateItem()) { onPick(s) }
         }
         item(key = "footer") {
-            Text(str(R.string.dl_find_footer), style = MaterialTheme.typography.bodySmall,
+            Text(str(R.string.dl_find_footer) + " " + str(BrowserData.describe(keep)), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp))
         }
@@ -491,7 +498,7 @@ private fun LoadBar(search: PageSearch, modifier: Modifier) {
     ) {
         val smooth by animateFloatAsState(search.progress / 100f, tween(Motion.LONG, 0, Motion.EaseOutQuart), label = "pageLoad")
         LinearProgressIndicator(progress = { smooth }, modifier = Modifier.fillMaxWidth().height(4.dp),
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHigh, drawStopIndicator = {})
     }
 }
 

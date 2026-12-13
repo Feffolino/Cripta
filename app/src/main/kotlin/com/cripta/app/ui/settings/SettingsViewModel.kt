@@ -243,6 +243,7 @@ class SettingsViewModel @Inject constructor(
     fun resetPage(page: String) = savePref { store.resetPage(page) }
 
     fun setConvertAfter(v: com.cripta.app.data.ConvertAfter) = savePref { store.setConvertAfter(v) }
+    fun setBrowserKeep(v: com.cripta.app.data.BrowserKeep) = savePref { store.setBrowserKeep(v) }
     fun setResumePlayback(v: Boolean) = savePref { store.setResumePlayback(v) }
     fun setTrashEnabled(v: Boolean) = savePref { store.setTrashEnabled(v) }
     fun setTrashDays(v: Int) = savePref { store.setTrashDays(v) }

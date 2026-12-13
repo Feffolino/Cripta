@@ -599,7 +599,7 @@
     <string name="dl_find_title">Video suchen</string>
     <string name="dl_find_none">Noch kein Video</string>
     <string name="dl_find_maybe">Vielleicht dieses</string>
-    <string name="dl_find_footer">≈: geschätzte Größe. Das gewählte Video geht zurück zum Download; Seite und Cookies werden beim Schließen gelöscht.</string>
+    <string name="dl_find_footer">≈: geschätzte Größe. Das gewählte Video geht zurück zum Download.</string>
     <string name="dl_find_failed">Der Downloader kann diesen Link nicht lesen · %1$s</string>
     <string name="dl_find_in_page_short">Auf der Seite suchen</string>
     <string name="dl_size_computing">Größen werden ermittelt…</string>
@@ -619,6 +619,9 @@
     <string name="in_progress_label">Läuft</string>
     <string name="dl_waiting_n">Wartet · %1$s</string>
     <string name="dl_finished">Abgeschlossen</string>
+    <string name="dl_failed_group">Fehlgeschlagen</string>
+    <string name="dl_retry_all">Alle wiederholen</string>
+    <string name="dl_failed_kept">Sie bleiben hier, auch nach dem Schließen der App, bis du sie wiederholst oder entfernst.</string>
     <string name="clear">Leeren</string>
     <string name="dl_first_slow">Der erste Download kann ein paar Sekunden länger dauern. Geschützte Videos (z. B. kostenpflichtiger Plattformen) sind nicht herunterladbar.</string>
     <string name="dl_size_unknown">Größe nicht schätzbar</string>
@@ -997,6 +1000,9 @@
     <string name="open_fullscreen">Im Vollbild öffnen</string>
     <string name="keep_short">Behalten</string>
     <string name="bring_into_view">Ins Bild holen</string>
+    <string name="dup_state_keep">Bleibt</string>
+    <string name="dup_state_delete">Wird gelöscht</string>
+    <string name="similar_tap_hint">Tippe auf eine Kopie, um sie zu behalten oder zum Löschen zu markieren.</string>
     <string name="recommended_f">empfohlen</string>
     <plurals name="tags_n">
         <item quantity="one">1 Schlagwort</item>
@@ -1061,7 +1067,6 @@
     <string name="keep_only_this">Nur diese behalten</string>
     <string name="delete_this_copy">Diese Kopie löschen</string>
     <string name="copy_x_of_y">Kopie %1$s von %2$s</string>
-    <string name="recommended_m">empfohlen</string>
     <string name="preview_unavailable">Vorschau nicht verfügbar</string>
     <string name="previous_copy">Vorherige Kopie</string>
     <string name="next_copy">Nächste Kopie</string>
@@ -1762,6 +1767,18 @@
     <string name="convert_replace_setting_desc">Die MP4 ersetzt das Original (Ordner, Schlagwörter, Position, Vorschaubild); das Original bleibt %1$s Tage im Papierkorb.</string>
     <string name="convert_ask_desc">Nach der Konvertierung wirst du gefragt, ob das Original gelöscht werden soll.</string>
     <string name="convert_keep_both_setting_desc">Original und MP4-Kopie bleiben erhalten.</string>
+    <string name="sec_browser_data">Daten der Seitensuche</string>
+    <string name="browser_data_hint">Cookies, Cache und Anmeldungen der Seiten, die zur Videosuche geöffnet wurden.</string>
+    <string name="browser_keep_page">Beim Schließen der Seite</string>
+    <string name="browser_keep_app">Beim Schließen der App</string>
+    <string name="browser_keep_hour">Nach 1 Stunde</string>
+    <string name="browser_keep_day">Nach 1 Tag</string>
+    <string name="browser_keep_week">Nach 7 Tagen</string>
+    <string name="browser_keep_page_desc">Jede Seite öffnet sich leer: Anmeldungen und Einwilligungen werden jedes Mal neu abgefragt.</string>
+    <string name="browser_keep_app_desc">Sie bleiben, solange Cripta geöffnet ist, und werden beim Schließen gelöscht.</string>
+    <string name="browser_keep_time_desc">Sie bleiben auch nach dem Schließen von Cripta und werden so lange nach der zuletzt geschlossenen Seite gelöscht.</string>
+    <string name="browser_clear_now">Jetzt löschen</string>
+    <string name="browser_cleared">Daten der Seitensuche gelöscht</string>
     <string name="sec_what_to_include">Inhalt der Sicherung</string>
     <string name="what_to_include_hint">Gilt für die nächsten Sicherungen. Der Papierkorb gehört nie dazu.</string>
     <string name="sec_encrypted_backup">Verschlüsselte Sicherung</string>

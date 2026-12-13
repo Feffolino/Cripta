@@ -622,7 +622,7 @@
     <string name="dl_find_title">Procurar o vídeo</string>
     <string name="dl_find_none">Nenhum vídeo ainda</string>
     <string name="dl_find_maybe">Talvez seja este</string>
-    <string name="dl_find_footer">≈: tamanho estimado. O vídeo escolhido volta para o download; a página e os cookies são apagados ao fechar.</string>
+    <string name="dl_find_footer">≈: tamanho estimado. O vídeo escolhido volta para o download.</string>
     <string name="dl_find_failed">O baixador não consegue ler este link · %1$s</string>
     <string name="dl_find_in_page_short">Procurar na página</string>
     <string name="dl_size_computing">Calculando os tamanhos…</string>
@@ -642,6 +642,9 @@
     <string name="in_progress_label">Em andamento</string>
     <string name="dl_waiting_n">Aguardando · %1$s</string>
     <string name="dl_finished">Concluídos</string>
+    <string name="dl_failed_group">Com falha</string>
+    <string name="dl_retry_all">Tentar todos de novo</string>
+    <string name="dl_failed_kept">Ficam aqui, mesmo ao fechar o app, até você tentar de novo ou removê-los.</string>
     <string name="clear">Limpar</string>
     <string name="dl_first_slow">O primeiro download pode levar alguns segundos a mais. Vídeos protegidos (por exemplo, de plataformas pagas) não podem ser baixados.</string>
     <string name="dl_size_unknown">não é possível estimar o tamanho</string>
@@ -1040,6 +1043,9 @@
     <string name="open_fullscreen">Abrir em tela cheia</string>
     <string name="keep_short">Manter</string>
     <string name="bring_into_view">Trazer para a tela</string>
+    <string name="dup_state_keep">Fica</string>
+    <string name="dup_state_delete">Será excluída</string>
+    <string name="similar_tap_hint">Toque em uma cópia para mantê-la ou marcá-la para excluir.</string>
     <string name="recommended_f">recomendada</string>
     <plurals name="tags_n">
         <item quantity="one">%1$s etiqueta</item>
@@ -1108,7 +1114,6 @@
     <string name="keep_only_this">Manter somente esta</string>
     <string name="delete_this_copy">Excluir esta cópia</string>
     <string name="copy_x_of_y">Cópia %1$s de %2$s</string>
-    <string name="recommended_m">recomendado</string>
     <string name="preview_unavailable">Prévia indisponível</string>
     <string name="previous_copy">Cópia anterior</string>
     <string name="next_copy">Próxima cópia</string>
@@ -1832,6 +1837,18 @@
     <string name="convert_replace_setting_desc">O MP4 substitui o original (pasta, etiquetas, posição e capa); o original fica na lixeira por %1$s dias.</string>
     <string name="convert_ask_desc">Ao terminar a conversão, você decide se deseja excluir o original.</string>
     <string name="convert_keep_both_setting_desc">O original e a cópia MP4 ficam.</string>
+    <string name="sec_browser_data">Dados da busca na página</string>
+    <string name="browser_data_hint">Cookies, cache e logins das páginas abertas para buscar um vídeo.</string>
+    <string name="browser_keep_page">Ao fechar a página</string>
+    <string name="browser_keep_app">Ao fechar o app</string>
+    <string name="browser_keep_hour">Após 1 hora</string>
+    <string name="browser_keep_day">Após 1 dia</string>
+    <string name="browser_keep_week">Após 7 dias</string>
+    <string name="browser_keep_page_desc">Cada página abre limpa: logins e consentimentos são pedidos toda vez.</string>
+    <string name="browser_keep_app_desc">Ficam enquanto o Cripta está aberto e são apagados ao fechá-lo.</string>
+    <string name="browser_keep_time_desc">Ficam mesmo ao fechar o Cripta e são apagados esse tempo depois da última página fechada.</string>
+    <string name="browser_clear_now">Apagar agora</string>
+    <string name="browser_cleared">Dados da busca na página apagados</string>
     <string name="sec_what_to_include">O que incluir</string>
     <string name="what_to_include_hint">Vale para os próximos backups. A lixeira nunca entra.</string>
     <string name="sec_encrypted_backup">Backup criptografado</string>

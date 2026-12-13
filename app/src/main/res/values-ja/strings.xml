@@ -576,7 +576,7 @@
     <string name="dl_find_title">動画を探す</string>
     <string name="dl_find_none">まだ動画がありません</string>
     <string name="dl_find_maybe">おそらくこれ</string>
-    <string name="dl_find_footer">≈：推定サイズ。選んだ動画はダウンロードに戻ります。ページとCookieは閉じると消去されます。</string>
+    <string name="dl_find_footer">≈：推定サイズ。選んだ動画はダウンロードに戻ります。</string>
     <string name="dl_find_failed">ダウンローダーはこのリンクを読み取れません · %1$s</string>
     <string name="dl_find_in_page_short">ページ内を探す</string>
     <string name="dl_size_computing">サイズを計算中…</string>
@@ -596,6 +596,9 @@
     <string name="in_progress_label">進行中</string>
     <string name="dl_waiting_n">待機中 · %1$s</string>
     <string name="dl_finished">完了</string>
+    <string name="dl_failed_group">失敗</string>
+    <string name="dl_retry_all">すべて再試行</string>
+    <string name="dl_failed_kept">アプリを閉じても、再試行するか削除するまでここに残ります。</string>
     <string name="clear">消去</string>
     <string name="dl_first_slow">最初のダウンロードは数秒余分にかかる場合があります。有料配信などの保護された動画はダウンロードできません。</string>
     <string name="dl_size_unknown">サイズ推定不可</string>
@@ -954,6 +957,9 @@
     <string name="open_fullscreen">全画面で開く</string>
     <string name="keep_short">残す</string>
     <string name="bring_into_view">表示位置へ移動</string>
+    <string name="dup_state_keep">残す</string>
+    <string name="dup_state_delete">削除する</string>
+    <string name="similar_tap_hint">コピーをタップすると、残すか削除するかを切り替えられます。</string>
     <string name="recommended_f">おすすめ</string>
     <plurals name="tags_n">
         <item quantity="other">%1$s 個のタグ</item>
@@ -1014,7 +1020,6 @@
     <string name="keep_only_this">これだけ残す</string>
     <string name="delete_this_copy">このコピーを削除</string>
     <string name="copy_x_of_y">コピー %1$s/%2$s</string>
-    <string name="recommended_m">おすすめ</string>
     <string name="preview_unavailable">プレビューできません</string>
     <string name="previous_copy">前のコピー</string>
     <string name="next_copy">次のコピー</string>
@@ -1692,6 +1697,18 @@
     <string name="convert_replace_setting_desc">MP4 が元ファイルのフォルダー、タグ、位置、カバーを引き継ぎ、元ファイルをごみ箱に %1$s 日間保存します。</string>
     <string name="convert_ask_desc">変換完了時に、元ファイルを削除するか確認します。</string>
     <string name="convert_keep_both_setting_desc">元ファイルと MP4 のコピーを両方残します。</string>
+    <string name="sec_browser_data">ページ内検索のデータ</string>
+    <string name="browser_data_hint">動画を探すために開いたページのCookie、キャッシュ、ログイン情報。</string>
+    <string name="browser_keep_page">ページを閉じたとき</string>
+    <string name="browser_keep_app">アプリを閉じたとき</string>
+    <string name="browser_keep_hour">1時間後</string>
+    <string name="browser_keep_day">1日後</string>
+    <string name="browser_keep_week">7日後</string>
+    <string name="browser_keep_page_desc">ページは毎回まっさらな状態で開き、ログインや同意は毎回求められます。</string>
+    <string name="browser_keep_app_desc">Criptaを開いている間は残り、閉じると消去されます。</string>
+    <string name="browser_keep_time_desc">Criptaを閉じても残り、最後にページを閉じてからこの時間が経つと消去されます。</string>
+    <string name="browser_clear_now">今すぐ消去</string>
+    <string name="browser_cleared">ページ内検索のデータを消去しました</string>
     <string name="sec_what_to_include">含める内容</string>
     <string name="what_to_include_hint">次回以降のバックアップに適用します。ごみ箱は含みません。</string>
     <string name="sec_encrypted_backup">暗号化バックアップ</string>

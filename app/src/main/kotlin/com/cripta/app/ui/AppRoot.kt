@@ -489,7 +489,8 @@ private fun VaultShell(session: SessionManager, locked: Boolean) {
                 com.cripta.app.ui.download.DownloadScreen(onOpenFile = { openFile(entry, it) })
             }
             composable("settings") { entry ->
-                SettingsScreen(onBack = { nav.popBackStack() }, onOpenFile = { openFile(entry, it) })
+                SettingsScreen(onBack = { nav.popBackStack() }, onOpenFile = { openFile(entry, it) },
+                    inFront = backStack?.id == entry.id)
             }
             composable("people") { entry ->
                 com.cripta.app.ui.settings.PeopleScreen(onBack = { nav.popBackStack() }, onOpenFile = { openFile(entry, it) })

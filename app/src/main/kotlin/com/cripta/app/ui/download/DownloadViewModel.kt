@@ -37,6 +37,10 @@ class DownloadViewModel @Inject constructor(
     private val viewerQueue: com.cripta.app.viewer.ViewerQueue,
 ) : ViewModel() {
 
+    /** How long the page search keeps the sites' cookies, cache and storage. */
+    val browserKeep: StateFlow<com.cripta.app.data.BrowserKeep> = settings.settings.map { it.browserKeep }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, settings.lastRead?.browserKeep ?: com.cripta.app.data.BrowserKeep.APP)
+
     /** The download queue: running, waiting and finished links. */
     val downloads: StateFlow<List<com.cripta.app.data.DownloadJob>> = queue.downloads
 

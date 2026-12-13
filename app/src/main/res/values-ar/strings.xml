@@ -691,7 +691,7 @@
     <string name="dl_find_title">ابحث عن الفيديو</string>
     <string name="dl_find_none">لا فيديو بعد</string>
     <string name="dl_find_maybe">ربما هذا</string>
-    <string name="dl_find_footer">≈: حجم تقديري. يعود الفيديو المختار إلى التنزيل، وتُمحى الصفحة وملفات تعريف الارتباط عند الإغلاق.</string>
+    <string name="dl_find_footer">≈: حجم تقديري. يعود الفيديو المختار إلى التنزيل.</string>
     <string name="dl_find_failed">تعذّر على أداة التنزيل قراءة هذا الرابط · %1$s</string>
     <string name="dl_find_in_page_short">ابحث في الصفحة</string>
     <string name="dl_size_computing">جارٍ حساب الأحجام…</string>
@@ -711,6 +711,9 @@
     <string name="in_progress_label">جارٍ التنفيذ</string>
     <string name="dl_waiting_n">انتظار · %1$s</string>
     <string name="dl_finished">مكتمل</string>
+    <string name="dl_failed_group">فشلت</string>
+    <string name="dl_retry_all">إعادة المحاولة للكل</string>
+    <string name="dl_failed_kept">تبقى هنا، حتى بعد إغلاق التطبيق، إلى أن تعيد محاولتها أو تزيلها.</string>
     <string name="clear">مسح</string>
     <string name="dl_first_slow">قد يستغرق التنزيل الأول بضع ثوانٍ إضافية. لا يمكن تنزيل الفيديوهات المحمية (مثل المنصات المدفوعة).</string>
     <string name="dl_size_unknown">لا يمكن تقدير الحجم</string>
@@ -1169,6 +1172,9 @@
     <string name="open_fullscreen">الفتح بملء الشاشة</string>
     <string name="keep_short">إبقاء</string>
     <string name="bring_into_view">إظهاره</string>
+    <string name="dup_state_keep">ستبقى</string>
+    <string name="dup_state_delete">ستُحذف</string>
+    <string name="similar_tap_hint">اضغط على نسخة لإبقائها أو لتحديدها للحذف.</string>
     <string name="recommended_f">موصى بها</string>
     <plurals name="tags_n">
         <item quantity="zero">%1$s وسم</item>
@@ -1249,7 +1255,6 @@
     <string name="keep_only_this">إبقاء هذه فقط</string>
     <string name="delete_this_copy">حذف هذه النسخة</string>
     <string name="copy_x_of_y">النسخة %1$s من %2$s</string>
-    <string name="recommended_m">موصى به</string>
     <string name="preview_unavailable">المعاينة غير متاحة</string>
     <string name="previous_copy">النسخة السابقة</string>
     <string name="next_copy">النسخة التالية</string>
@@ -2042,6 +2047,18 @@
     <string name="convert_replace_setting_desc">تحل نسخة MP4 مكان الأصل (المجلد والوسوم والموضع والغلاف)؛ وينتقل الأصل للمهملات لمدة %1$s يوم.</string>
     <string name="convert_ask_desc">في نهاية التحويل تُسأل إن أردت حذف الأصل.</string>
     <string name="convert_keep_both_setting_desc">يبقى الأصل ونسخة MP4 معاً.</string>
+    <string name="sec_browser_data">بيانات البحث في الصفحة</string>
+    <string name="browser_data_hint">ملفات تعريف الارتباط وذاكرة التخزين المؤقت وتسجيلات الدخول للصفحات المفتوحة للبحث عن فيديو.</string>
+    <string name="browser_keep_page">عند إغلاق الصفحة</string>
+    <string name="browser_keep_app">عند إغلاق التطبيق</string>
+    <string name="browser_keep_hour">بعد ساعة</string>
+    <string name="browser_keep_day">بعد يوم</string>
+    <string name="browser_keep_week">بعد 7 أيام</string>
+    <string name="browser_keep_page_desc">تُفتح كل صفحة نظيفة: يُطلب تسجيل الدخول والموافقات في كل مرة.</string>
+    <string name="browser_keep_app_desc">تبقى ما دام Cripta مفتوحًا وتُمحى عند إغلاقه.</string>
+    <string name="browser_keep_time_desc">تبقى حتى بعد إغلاق Cripta وتُمحى بعد هذه المدة من إغلاق آخر صفحة.</string>
+    <string name="browser_clear_now">امسح الآن</string>
+    <string name="browser_cleared">تم مسح بيانات البحث في الصفحة</string>
     <string name="sec_what_to_include">ما يجب تضمينه</string>
     <string name="what_to_include_hint">ينطبق على النسخ القادمة. لا تدخل المهملات أبداً.</string>
     <string name="sec_encrypted_backup">نسخة احتياطية مشفرة</string>
