@@ -207,7 +207,7 @@ fun SettingsScreen(
                 },
             )
         },
-        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
+        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(snackbar) },
     ) { pad ->
       // List <-> category page: the same page motion as the rest of the app (Back included).
       androidx.compose.animation.AnimatedContent(
@@ -1014,7 +1014,7 @@ fun SettingsScreen(
                 columns = androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells.Fixed(if (landscape) 2 else 1),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 40.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = maxOf(40.dp, com.cripta.app.ui.LocalFloatingBar.current.listPadding)),
                 verticalItemSpacing = 32.dp,
                 horizontalArrangement = Arrangement.spacedBy(32.dp),
             ) {

@@ -490,6 +490,7 @@
     <string name="home_folders">Папки</string>
     <string name="tab_download">Скачивание</string>
     <string name="tab_settings">Настройки</string>
+    <string name="nav_sections">Разделы</string>
     <string name="share_import_failed">Не удалось начать импорт полученных файлов</string>
     <string name="open_media">Открыть файл</string>
     <string name="face_scene">Сцена</string>

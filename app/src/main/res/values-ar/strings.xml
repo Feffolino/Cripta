@@ -536,6 +536,7 @@
     <string name="home_folders">المجلدات</string>
     <string name="tab_download">التنزيل</string>
     <string name="tab_settings">الإعدادات</string>
+    <string name="nav_sections">الأقسام</string>
     <string name="share_import_failed">تعذر بدء استيراد الملفات المشتركة</string>
     <string name="open_media">فتح الوسائط</string>
     <string name="face_scene">المشهد</string>

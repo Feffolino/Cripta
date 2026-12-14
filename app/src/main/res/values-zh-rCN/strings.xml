@@ -421,6 +421,7 @@
     <string name="home_folders">文件夹</string>
     <string name="tab_download">下载</string>
     <string name="tab_settings">设置</string>
+    <string name="nav_sections">栏目</string>
     <string name="share_import_failed">无法开始导入分享的文件</string>
     <string name="open_media">打开媒体文件</string>
     <string name="face_scene">场景</string>

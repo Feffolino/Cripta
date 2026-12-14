@@ -2,6 +2,7 @@
 
 package com.cripta.app.ui.viewer
 
+import com.cripta.app.ui.components.breakableName
 import com.cripta.app.ui.theme.favorite
 import com.cripta.app.R
 import com.cripta.app.str
@@ -207,7 +208,7 @@ internal fun DetailsSheet(
                         clipboard.setText(androidx.compose.ui.text.AnnotatedString(file.originalName))
                         android.widget.Toast.makeText(ctx, str(R.string.title_copied), android.widget.Toast.LENGTH_SHORT).show()
                     }
-                    Text(file.originalName, style = MaterialTheme.typography.titleMedium, maxLines = 2,
+                    Text(file.originalName.breakableName(), style = MaterialTheme.typography.titleMedium, maxLines = 2,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         modifier = Modifier
                             .pointerInput(file.originalName) { detectTapGestures(onLongPress = { copyName() }) }

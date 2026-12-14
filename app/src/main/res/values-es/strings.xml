@@ -467,6 +467,7 @@
     <string name="home_folders">Carpetas</string>
     <string name="tab_download">Descargas</string>
     <string name="tab_settings">Ajustes</string>
+    <string name="nav_sections">Secciones</string>
     <string name="share_import_failed">No se pudo iniciar la importación de los archivos compartidos</string>
     <string name="open_media">Abrir el archivo multimedia</string>
     <string name="face_scene">Escena</string>

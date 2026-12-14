@@ -421,6 +421,7 @@
     <string name="home_folders">폴더</string>
     <string name="tab_download">다운로드</string>
     <string name="tab_settings">설정</string>
+    <string name="nav_sections">섹션</string>
     <string name="share_import_failed">공유 파일 가져오기를 시작하지 못했습니다</string>
     <string name="open_media">미디어 열기</string>
     <string name="face_scene">장면</string>

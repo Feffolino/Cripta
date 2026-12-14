@@ -10,7 +10,12 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import com.cripta.app.ui.floatingShadow
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,6 +41,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.graphicsLayer
@@ -81,13 +87,27 @@ internal class SelAction(val icon: ImageVector, val label: String, val destructi
  */
 @Composable
 internal fun SelectionBar(actions: List<SelAction>) {
-    // A tone above the navigation bar below it, so the two read as different layers: actions on the
-    // selection here, destinations there.
-    androidx.compose.material3.BottomAppBar(
-        contentPadding = PaddingValues(0.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    // The navigation bar's own capsule (same size, same distances, same shadow), a tone above it:
+    // actions on the selection here, destinations there. It takes the navigation bar's place while
+    // files are selected.
+    // Without the navigation bar (landscape keeps a rail) the capsule still has its own size and gap.
+    val barSpace = com.cripta.app.ui.LocalFloatingBar.current
+    val bar = if (barSpace.shown) barSpace else com.cripta.app.ui.FloatingBarSpace(
+        gap = com.cripta.app.ui.FloatingBar.Margin,
+        height = com.cripta.app.ui.FloatingBar.height(LocalDensity.current.fontScale),
+    )
+    val capsule = androidx.compose.foundation.shape.CircleShape
+    Box(
+        Modifier
+            .padding(horizontal = com.cripta.app.ui.FloatingBar.Margin)
+            .padding(bottom = bar.gap)
+            .fillMaxWidth()
+            .height(bar.height)
+            .floatingShadow(capsule)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, capsule)
+            .clip(capsule),
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = com.cripta.app.ui.FloatingBar.Padding)) {
             // Every action keeps its whole name: few actions share the width, many scroll sideways.
             val minW = maxOf(72.dp, maxWidth / actions.size)
             val scroll = rememberScrollState()
@@ -147,13 +167,17 @@ internal fun SelectionBar(actions: List<SelAction>) {
 private fun SelectionAction(icon: ImageVector, label: String, modifier: Modifier, destructive: Boolean = false, onClick: () -> Unit) {
     val tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     Column(
-        modifier.heightIn(min = 56.dp).clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+        modifier.heightIn(min = 48.dp).clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(icon, null, tint = tint)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = tint, maxLines = 1, softWrap = false,
-            modifier = Modifier.padding(top = 4.dp))
+        // The name keeps whole, but grows with the font scale only up to 1.15 so it stays inside the
+        // capsule (60dp, 72dp with large text), as the navigation bar's labels do.
+        val fs = LocalDensity.current.fontScale
+        val sp = 12f * minOf(fs, 1.15f) / fs
+        Text(label, style = MaterialTheme.typography.labelMedium.copy(fontSize = sp.sp, lineHeight = (sp * 1.2f).sp),
+            color = tint, maxLines = 1, softWrap = false, modifier = Modifier.padding(top = 2.dp))
     }
 }

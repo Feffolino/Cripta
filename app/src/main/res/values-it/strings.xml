@@ -467,6 +467,7 @@
     <string name="home_folders">Cartelle</string>
     <string name="tab_download">Download</string>
     <string name="tab_settings">Impostazioni</string>
+    <string name="nav_sections">Sezioni</string>
     <string name="share_import_failed">Impossibile avviare l\'importazione dei file condivisi</string>
     <string name="open_media">Apri il media</string>
     <string name="face_scene">Scena</string>

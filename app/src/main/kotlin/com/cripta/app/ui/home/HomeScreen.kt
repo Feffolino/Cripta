@@ -186,7 +186,7 @@ fun HomeScreen(
         HomePhase.CONTENT -> LazyColumn(
             Modifier.fillMaxSize().padding(pad),
             state = homeList,
-            contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(top = 4.dp, bottom = maxOf(24.dp, com.cripta.app.ui.LocalFloatingBar.current.listPadding)),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             // DS Home: the search pill first (the query opens in Cartelle).

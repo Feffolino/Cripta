@@ -39,6 +39,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.cripta.app.data.VaultRepository
 import com.cripta.app.data.db.FileEntity
 import com.cripta.app.ui.theme.CoverShape
@@ -47,15 +48,16 @@ const val MIME_NOTE = "text/cripta-note"
 
 private val sizeUnits = arrayOf("B", "KB", "MB", "GB", "TB")
 
-/** Human-readable byte size, e.g. "3.1 MB". */
+/** Human-readable byte size, e.g. "3.1 MB" (the space is a no-break one). */
 fun formatBytes(bytes: Long): String {
-    if (bytes <= 0) return String.format(com.cripta.app.Strings.locale, "%d B", 0)
+    if (bytes <= 0) return String.format(com.cripta.app.Strings.locale, "%d\u00A0B", 0)
     var value = bytes.toDouble()
     var unit = 0
     while (value >= 1024.0 && unit < sizeUnits.size - 1) { value /= 1024.0; unit++ }
     // Just under a unit (1 048 575 B = 1023.999 KB) one decimal rounds to "1024.0 KB": the next one.
     if (unit in 1 until sizeUnits.size - 1 && Math.round(value * 10) >= 10240) { value /= 1024.0; unit++ }
-    val pattern = if (unit == 0) "%.0f %s" else "%.1f %s"
+    // A no-break space: the number never ends a line without its unit (see WholeWords.kt).
+    val pattern = if (unit == 0) "%.0f\u00A0%s" else "%.1f\u00A0%s"
     return String.format(com.cripta.app.Strings.locale, pattern, value, sizeUnits[unit])
 }
 
@@ -219,7 +221,22 @@ fun HeaderTitle(text: String) {
             modifier = Modifier.size(28.dp),
         )
         val glide = com.cripta.app.ui.theme.animationsEnabled()
-        Text(text, maxLines = 1, overflow = if (glide) TextOverflow.Clip else TextOverflow.Ellipsis,
+        val fontScale = LocalDensity.current.fontScale
+        if (com.cripta.app.ui.FloatingBar.isLargeText(fontScale)) {
+            // Large text: up to two lines, between words, on a size that grows at most 1.3 times; a
+            // word that still does not fit steps down to 70% of it before it is cut, so the title is
+            // never a letter and "…".
+            val base = MaterialTheme.typography.headlineSmall
+            val sp = base.fontSize.value * 1.3f / fontScale
+            WholeWordText(
+                text,
+                Modifier.weight(1f, fill = false).semantics { heading() }.padding(start = 12.dp),
+                style = base.copy(fontSize = sp.sp, lineHeight = (base.lineHeight.value * 1.3f / fontScale).sp),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                minScale = 0.7f,
+            )
+        } else Text(text, maxLines = 1, overflow = if (glide) TextOverflow.Clip else TextOverflow.Ellipsis,
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() }.padding(start = 12.dp).then(
                 if (glide) Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200, repeatDelayMillis = 2000)

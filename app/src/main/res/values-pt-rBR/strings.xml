@@ -467,6 +467,7 @@
     <string name="home_folders">Pastas</string>
     <string name="tab_download">Download</string>
     <string name="tab_settings">Configurações</string>
+    <string name="nav_sections">Seções</string>
     <string name="share_import_failed">Não foi possível iniciar a importação dos arquivos compartilhados</string>
     <string name="open_media">Abrir a mídia</string>
     <string name="face_scene">Cena</string>

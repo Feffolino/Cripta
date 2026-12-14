@@ -421,6 +421,7 @@
     <string name="home_folders">フォルダー</string>
     <string name="tab_download">ダウンロード</string>
     <string name="tab_settings">設定</string>
+    <string name="nav_sections">セクション</string>
     <string name="share_import_failed">共有ファイルの読み込みを開始できませんでした</string>
     <string name="open_media">メディアを開く</string>
     <string name="face_scene">場面</string>

@@ -44,7 +44,7 @@ internal fun MainSettingsList(
         columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(columns),
         state = state,
         modifier = modifier,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = maxOf(32.dp, com.cripta.app.ui.LocalFloatingBar.current.listPadding)),
         verticalArrangement = Arrangement.spacedBy(0.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

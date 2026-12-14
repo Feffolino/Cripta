@@ -535,7 +535,7 @@ fun PeopleScreen(onBack: () -> Unit, onOpenFile: (String) -> Unit) {
                     }
                 })
         },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(snackbar) },
     ) { pad ->
         val o = overview
         if (o == null) {

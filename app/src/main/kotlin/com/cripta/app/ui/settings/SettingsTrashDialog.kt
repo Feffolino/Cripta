@@ -1,5 +1,6 @@
 package com.cripta.app.ui.settings
 
+import com.cripta.app.ui.components.breakableName
 import com.cripta.app.plural
 import com.cripta.app.R
 import com.cripta.app.str
@@ -321,7 +322,7 @@ internal fun TrashDialog(
                 val afterSheet = com.cripta.app.ui.components.rememberSheetAction()
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(f.originalName, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(f.originalName.breakableName(), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     val where = f.folderId?.let { id ->
                         // Original path: trashed folders by name (live ones are not in this list).
                         generateSequence(byId[id]) { it.parentId?.let(byId::get) }.map { it.name }.toList().reversed()

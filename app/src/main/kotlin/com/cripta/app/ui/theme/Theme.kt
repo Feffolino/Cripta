@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.cripta.app.data.ThemeMode
+import com.cripta.app.ui.components.wholeWords
 
 // Every Material 3 role is set explicitly in both palettes: any role left out falls back to the
 // Material baseline (purple / pink), which then leaks into components that use it (tonal
@@ -123,11 +124,14 @@ fun CriptaTheme(
     androidx.compose.runtime.LaunchedEffect(fontResolver) { runCatching { fontResolver.preload(Manrope) } }
     MaterialTheme(
         colorScheme = animateColorScheme(colors),
-        typography = CriptaTypography,
+        typography = WholeWordsTypography,
         shapes = CriptaShapes,
         content = content,
     )
 }
+
+/** The scale with line breaks only between words and no hyphens (see `ui/components/WholeWords.kt`). */
+private val WholeWordsTypography = CriptaTypography.wholeWords()
 
 /**
  * Switching light / dark (Impostazioni › Aspetto, or the system following the time of day) fades

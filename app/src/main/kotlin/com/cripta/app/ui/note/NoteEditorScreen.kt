@@ -163,7 +163,7 @@ fun NoteEditorScreen(
                 else Icon(CriptaIcons.Check, str(R.string.done), Modifier.size(28.dp))
             }
         },
-        snackbarHost = { SnackbarHost(snackbar, Modifier.imePadding()) },
+        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(snackbar, Modifier.imePadding()) },
     ) { pad ->
         AnimatedContent(
             targetState = vm.loaded,

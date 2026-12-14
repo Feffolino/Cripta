@@ -150,6 +150,10 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.onnxruntime.jvm)
     testImplementation(libs.robolectric)
+    // Compose UI tests on the JVM (Robolectric): words are never split at 320/360dp, font scale 1 and 2.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation(libs.kotlinx.coroutines.test)
 }
 

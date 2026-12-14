@@ -33,16 +33,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.union
 import androidx.compose.material3.Icon
 import com.cripta.app.ui.theme.accentTint
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -324,57 +322,26 @@ private fun VaultShell(session: SessionManager, locked: Boolean) {
         }
     }
 
-    Scaffold(
-        // Each child screen has its own Scaffold that applies the status-bar inset to its
-        // TopAppBar. If this outer Scaffold also consumed the top inset into `pad`, the content
-        // (and thus the child TopAppBar) would be pushed down by the status bar height twice,
-        // making every top bar look too tall / too low. Zero it here; children own the top inset.
-        // The bottom NavigationBar still handles its own navigation-bar inset internally.
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        // Portrait: bottom navigation bar. Landscape: a side rail instead (see content), so the
-        // short landscape height isn't eaten by a bottom bar. Both slide in/out with the screen
-        // instead of snapping (size animates too, so the content never jumps at the end).
-        bottomBar = {
-            AnimatedVisibility(
-                visible = showBar && !landscape,
-                enter = slideInVertically(Motion.enter(Motion.MEDIUM)) { it } +
-                    expandVertically(Motion.enter(Motion.MEDIUM)) +
-                    fadeIn(Motion.enter(Motion.MEDIUM)),
-                exit = slideOutVertically(Motion.exit(Motion.MEDIUM)) { it } +
-                    shrinkVertically(Motion.exit(Motion.MEDIUM)) +
-                    fadeOut(Motion.exit(Motion.MEDIUM)),
-            ) {
-                // Flat bar one tier above the page, the current tab marked by an accent pill + accent
-                // label (shape and colour together, never colour alone).
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp, modifier = Modifier) {
-                    tabs.forEach { tab ->
-                        val selected = backStack?.destination?.hierarchy?.any { it.route == tab.route } == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { onTab(tab.route) },
-                            icon = { TabIcon(selected, tab.icon, tab.iconRest, tab.label) },
-                            label = { com.cripta.app.ui.components.OneLineText(tab.label, style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.ExtraBold else androidx.compose.ui.text.font.FontWeight.SemiBold) },
-                            // DS cr-nav: accent-tint pill and filled icon on the current tab, label in ink.
-                            colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onSurface,
-                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                                indicatorColor = MaterialTheme.colorScheme.accentTint,
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            ),
-                        )
-                    }
-                }
-            }
-        },
-    ) { pad ->
+    // The bar floats over the content: it takes no room from the screens, which run under it and
+    // keep clear of it with `LocalFloatingBar` (their lists end at `listPadding`). Landscape has a
+    // side rail instead, as before.
+    val barShown = showBar && !landscape
+    val barSpace = rememberFloatingBarSpace(barShown)
+    val barController = remember { FloatingBarController() }
+    androidx.compose.material3.Surface(
+        Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
+    ) {
+      Box(Modifier.fillMaxSize()) {
         // Content fills edge-to-edge (incl. the display cutout) so the system-bar / cutout strips
-        // show whatever screen is behind them — the app surface on the tabs, black in the player.
-        // consumeWindowInsets: the bottom bar already took the navigation-bar inset, so the screens'
-        // own Scaffolds must not add it again (it left an empty band above the bar).
+        // show whatever screen is behind them: the app surface on the tabs, black in the player.
+        // With the bar shown, the navigation-bar inset is taken here: the screens run down to the
+        // bottom edge and place themselves from `LocalFloatingBar`, not from that inset.
         Row(
-            Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize().then(
+            Modifier.fillMaxSize().then(
+                if (barShown) Modifier.consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)) else Modifier,
+            ).then(
                 // Keep the tab screens (rail + content) clear of the side camera cutout; the
                 // fullscreen player handles its own insets.
                 // (Every non-player route: favourites and notes have top bars under the camera too.)
@@ -384,7 +351,11 @@ private fun VaultShell(session: SessionManager, locked: Boolean) {
                     Modifier.padding(start = if (showBar && landscape) 0.dp else cutoutStart, end = cutoutEnd) else Modifier,
             ),
         ) {
-          CompositionLocalProvider(LocalSideCutout provides SideCutout(cutoutStart, cutoutEnd)) {
+          CompositionLocalProvider(
+            LocalSideCutout provides SideCutout(cutoutStart, cutoutEnd),
+            LocalFloatingBar provides barSpace,
+            LocalFloatingBarController provides barController,
+          ) {
             AnimatedVisibility(
                 visible = showBar && landscape,
                 enter = slideInHorizontally(Motion.enter(Motion.MEDIUM)) { -it } +
@@ -524,6 +495,35 @@ private fun VaultShell(session: SessionManager, locked: Boolean) {
             }
           }
         }
+        // The floating bar, over everything. It leaves with its screen (a page pushed over a tab)
+        // and slides down a little while a screen takes its place (the selection toolbar).
+        AnimatedVisibility(
+            visible = barShown,
+            modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter),
+            enter = slideInVertically(Motion.enter(Motion.MEDIUM)) { it } + fadeIn(Motion.enter(Motion.MEDIUM)),
+            exit = slideOutVertically(Motion.exit(Motion.MEDIUM)) { it } + fadeOut(Motion.exit(Motion.MEDIUM)),
+        ) {
+            val shift = androidx.compose.ui.platform.LocalDensity.current.run { 28.dp.roundToPx() }
+            AnimatedVisibility(
+                visible = !barController.hidden,
+                enter = slideInVertically(Motion.enter(Motion.MEDIUM)) { shift } + fadeIn(Motion.enter(Motion.MEDIUM)),
+                exit = slideOutVertically(Motion.exit(Motion.MEDIUM)) { shift } + fadeOut(Motion.exit(Motion.MEDIUM)),
+            ) {
+                val items = tabs.map { tab ->
+                    FloatingNavItem(tab.label) { current -> TabIcon(current, tab.icon, tab.iconRest, tab.label) }
+                }
+                val selectedIndex = tabs.indexOfFirst { tab ->
+                    backStack?.destination?.hierarchy?.any { it.route == tab.route } == true
+                }.coerceAtLeast(0)
+                FloatingNavBar(
+                    items = items,
+                    selectedIndex = selectedIndex,
+                    onSelect = { onTab(tabs[it].route) },
+                    space = barSpace,
+                )
+            }
+        }
+      }
     }
 }
 

@@ -498,7 +498,8 @@ fun DownloadScreen(
                 // imePadding keeps the field and the "Scarica" button reachable above the keyboard.
                 Modifier.padding(pad).consumeWindowInsets(pad).imePadding()
                     .fillMaxWidth().wrapContentWidth().widthIn(max = 720.dp).fillMaxWidth()
-                    .verticalScroll(formScroll).padding(horizontal = 16.dp, vertical = 12.dp),
+                    .verticalScroll(formScroll)
+                    .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = maxOf(12.dp, com.cripta.app.ui.LocalFloatingBar.current.listPadding)),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 form()

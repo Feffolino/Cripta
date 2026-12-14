@@ -467,6 +467,7 @@
     <string name="home_folders">Dossiers</string>
     <string name="tab_download">Téléchargement</string>
     <string name="tab_settings">Paramètres</string>
+    <string name="nav_sections">Sections</string>
     <string name="share_import_failed">Impossible de lancer l’importation des fichiers partagés</string>
     <string name="open_media">Ouvrir le média</string>
     <string name="face_scene">Scène</string>

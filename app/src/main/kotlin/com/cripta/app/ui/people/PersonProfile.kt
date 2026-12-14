@@ -206,7 +206,7 @@ fun PersonProfileScreen(personId: Long, onBack: () -> Unit, onOpenFile: (String)
                 },
             )
         },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(snackbar) },
     ) { pad ->
         if (p == null || o == null) {
             ProfileSkeleton(Modifier.fillMaxSize().padding(pad))

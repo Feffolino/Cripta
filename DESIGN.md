@@ -78,6 +78,15 @@ every style (counts, sizes and durations line up). The scale (`Type.kt`):
 
 - A row title's caption sits 2dp under it, secondary colour: the pair reads as one item.
 - Counts are written with thousands separators (`formatCount`: 1.234).
+- **Words are never split.** A line may end between words, never inside one (`ui/components/WholeWords.kt`).
+  The theme's typography is `CriptaTypography.wholeWords()` (no hyphenation; titles break at balanced
+  points). Short text in a tight space is a `WholeWordText` (it steps down to 70-85% of its size, then
+  is cut at the end, before a word would break); a one-line label is a `LabelText`; buttons side by side
+  are a `ButtonRowOrColumn` or each label a `ButtonText` (two lines between words, else one shrunk line);
+  a number keeps its unit with a no-break space (`formatBytes` writes "3.1\u00A0MB", `joinUnits()` does
+  it for other strings); a long file name breaks only after `_ - . / \` (`breakableName()`). A hyphenated
+  name that must stay whole uses U+2011. `WholeWordsLayoutTest` checks the shared components at 320 and
+  360dp wide, font scale 1.0 and 2.0 with `TextLayoutResult.splitsAWord()`; the screens are checked on a device.
 
 ## Icons
 
@@ -107,8 +116,8 @@ Tags and folders show Fluent Emoji Flat instead, in colour (see Components).
   them (`criptaTopBarColors(lifted)`, from the list's real position, so a page opening already
   scrolled shows the lifted bar at once). Anything fixed between the bar and the list (search,
   chips, banners, strips) is one header with the bar (`LiftedHeader`): it lifts with it, never the
-  bar alone, and its tonal pieces step one tier up (`tonalContainer()`). The navigation bar is a
-  flat tier with an accent pill on the current tab.
+  bar alone, and its tonal pieces step one tier up (`tonalContainer()`). The navigation bar floats
+  (see Floating layer).
 - Counted figures are lines, not tiles: `CountRow` (label left, "1.234 di 5.678" right, optional
   bar). Side-by-side tiles cut 4-digit numbers.
 
@@ -418,6 +427,44 @@ Tags and folders show Fluent Emoji Flat instead, in colour (see Components).
   list, heaviest first (chips: Peso, Nome, Data); a tap selects (cover ring and tick), the bottom
   bar says "Elimina (2,4 GB)"; the confirmation says where the files go: to the trash for N days
   when it is on, else gone for good with the space freed.
+
+## Floating layer
+
+Everything that floats over the content sits on one 16dp step: from the sides of the screen, from its
+bottom edge (plus the system buttons with 3-button navigation; none with gestures), and between the
+floating pieces. One opaque tonal fill, one soft shadow (`Modifier.floatingShadow`, 10dp), no border,
+no blur, no glass, no transparency. The lists below it end with `LocalFloatingBar.current.listPadding`
+(bar height + 16 + the gap, 92dp with gestures), plus `FloatingBar.FabClearance` (72dp) where the "+" floats.
+
+- **Navigation bar** (`ui/FloatingNavBar.kt`, portrait; landscape keeps the `NavigationRail`): a capsule
+  60dp tall, 16dp from the sides and the bottom, 3dp inside, tabs of equal width, a 24dp icon over a 12sp
+  name, on `surfaceContainer`. The current tab has a pill in `accentTint`, its icon and name in the
+  pill's "on" colour at weight 700; the others are muted at 600. A name is a `LabelText`: one line,
+  down to 85%, never split. Content scrolls under the bar; scrolling never hides it.
+- **Gesture**: a tap selects at once. Press and slide: the pill follows the finger (the leading edge moves
+  first, the trailing one follows, two springs with no overshoot, never past the first or last tab); the
+  tab opens on release, with one `onSelect`. Leaving the bar upwards or a system cancel brings the pill
+  back to the current tab without a call. A tick on each tab crossed and on release. The pill darkens a
+  little while pressed; the names are never dimmed (contrast stays at least 4.5:1). Keyboard and TalkBack
+  activate at once. With animations off the pill snaps.
+- **Accessibility**: each tab is `Role.Tab` with `selected`; the bar is named "Sezioni" and read after the
+  content; targets are at least 48dp; a keyboard focus ring (2dp, accent) sits inside the capsule.
+- **Large text** (font scale 1.6 or more): the bar is 72dp; only the open tab shows its name (16dp tall
+  on screen, the tab takes 2.4 shares), the others are icons with a description for TalkBack. A top
+  bar's title has two lines, between words, on a size that grows at most 1.3 times, never a letter and
+  an ellipsis.
+- **Selection toolbar**: a capsule of the same size, 16dp from the sides and the bottom, one tier up
+  (`surfaceContainerHigh`); it takes the navigation bar's place (the bar slides 28dp down and fades,
+  the toolbar rises, 220ms ease-out; instant with animations off). The "+" is hidden while selecting.
+  The close and select-all buttons stay in the top bar.
+- **Notices** (`CriptaSnackbarHost`): full width minus 16dp a side, as tall as the text, 16dp above the
+  bar (the selection toolbar's place is the same). A screen with floating buttons lifts them by the
+  notice's height: the vault's "+" and "a caso" buttons stay 16dp above the notice, between it and the
+  buttons' own 16dp over the bar. The "+" opens its pill of actions (Importa / Cartella / Nota) above itself.
+- Compact controls that float (the 44dp "a caso" button, 40dp chips) keep
+  `Modifier.minimumInteractiveComponentSize()`: the touch target stays 48dp.
+- The idea of the sliding pill follows the behaviour of HyperOS and of Miuix (Apache-2.0, a reference
+  only; the code is Cripta's); the look is Cripta's: opaque, tonal, no glass.
 
 ## Touch and motion
 

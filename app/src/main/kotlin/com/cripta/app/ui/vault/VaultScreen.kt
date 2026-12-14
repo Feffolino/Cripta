@@ -130,6 +130,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
+import com.cripta.app.ui.FloatingBar
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.SideEffect
@@ -288,9 +289,12 @@ fun VaultScreen(
     var showStats by remember { mutableStateOf(false) }
     /** Grid cell under a finger held down (after a short delay, so a scroll doesn't flash it). */
     var pressedKey by remember { mutableStateOf<String?>(null) }
-    /** Height of the floating buttons and of their open menu (the snackbar keeps above them). */
-    var fabStackPx by remember { mutableIntStateOf(0) }
-    var fabMenuPx by remember { mutableIntStateOf(0) }
+    /** The floating bar of the tabs: what floats over the content and where the lists end follow it. */
+    val bar = com.cripta.app.ui.LocalFloatingBar.current
+    /** Under the last row: the bar and a step above it, plus the room of the "+" (72dp) that floats over the list. */
+    val listBottom = maxOf(16.dp, bar.listPadding) + FloatingBar.FabClearance
+    /** The "+" casts the same soft shadow as the bar (10dp). */
+    val fabElevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(10.dp, 10.dp, 10.dp, 10.dp)
 
     // Feedback for every action, with "Annulla" where the change can be reverted.
     val snackbar = remember { SnackbarHostState() }
@@ -558,165 +562,6 @@ fun VaultScreen(
                     }
                 },
             )
-        },
-        bottomBar = {
-            // Selection actions at the bottom, labelled and within thumb reach.
-            if (inSelection) {
-                val allFav = files.filter { it.file.id in selection }.all { it.file.isFavorite }
-                val videoCount = files.count { it.file.id in selection && VaultRepository.isVideo(it.file.mimeType) }
-                // By codec, as in the viewer: an MP4 holding AV1/VP9 is offered too. The file type
-                // gives a first answer at once, the codec check refines it.
-                val convertibleIds by produceState(
-                    initialValue = files.filter { it.file.id in selection && VaultRepository.isVideo(it.file.mimeType) && it.file.mimeType != "video/mp4" }
-                        .map { it.file.id }.toSet(),
-                    selection, files,
-                ) { value = vm.convertibleIds(selection) }
-                // produceState keeps its previous result while recomputing for a new selection:
-                // only offer (and convert) ids that are still selected right now.
-                val convertibleSel = convertibleIds intersect selection
-                val convertible = convertibleSel.size
-                val actions = buildList {
-                    add(SelAction(CriptaIcons.Star, if (allFav) str(R.string.unfavorite_one) else str(R.string.favorite)) {
-                        favoriteWithUndo(selection.toList(), !allFav); selection = emptySet()
-                    })
-                    add(SelAction(CriptaIcons.Label, str(R.string.tags)) {
-                        if (selection.size == 1) tagTargetId = selection.first() else batchTag = true
-                    })
-                    add(SelAction(CriptaIcons.DriveFileMove, str(R.string.move)) { showMove = true })
-                    add(SelAction(CriptaIcons.Delete, str(R.string.delete), destructive = true) { confirmMultiDelete = true })
-                    add(SelAction(CriptaIcons.Download, str(R.string.export)) { downloadAsk = selection.toList() })
-                    if (convertible > 0) add(SelAction(CriptaIcons.Autorenew, if (convertible == 1) str(R.string.convert_mp4_one) else str(R.string.convert_n, convertible)) {
-                        // Re-read at tap time: both states may have moved on since this bar was built.
-                        val ids = (convertibleIds intersect selection).toList()
-                        if (ids.isNotEmpty()) {
-                            if (!convertSettings.first) {
-                                convertAsk = ids
-                            } else {
-                                vm.convertToMp4(ids)
-                                notify(str(R.string.conversion_queued))
-                            }
-                            selection = emptySet()
-                        }
-                    })
-                    if (videoCount > 0) add(SelAction(CriptaIcons.Image, if (videoCount == 1) str(R.string.cover) else str(R.string.covers_n, videoCount)) {
-                        showRegenCover = true
-                    })
-                    // Intro and outro of the selected videos now, again even if analysed before.
-                    if (videoCount > 0) add(SelAction(CriptaIcons.GraphicEq, if (videoCount == 1) str(R.string.analyse_intro) else str(R.string.analyse_n, videoCount)) {
-                        val ids = files.filter { it.file.id in selection && VaultRepository.isVideo(it.file.mimeType) }.map { it.file.id }
-                        if (ids.isNotEmpty()) {
-                            com.cripta.app.work.ConversionService.startIntroScan(ctx, manual = true, fileIds = ids)
-                            notify(str(R.string.intro_analysis_started))
-                            selection = emptySet()
-                        }
-                    })
-                    // Two analysed videos: how much audio their starts share (to check the recognition).
-                    if (videoCount == 2 && selection.size == 2) add(SelAction(CriptaIcons.GraphicEq, str(R.string.audio_compare_short)) {
-                        val (a, b) = selection.toList()
-                        vm.compareAudio(a, b) { compareTitle = str(R.string.audio_compare); compareResult = it }
-                    })
-                    // Any selected photos or videos: look for faces in them now (a manual face scan).
-                    val visual = files.count { it.file.id in selection && (VaultRepository.isVideo(it.file.mimeType) || VaultRepository.isImage(it.file.mimeType)) }
-                    if (visual > 0) add(SelAction(CriptaIcons.Face, if (visual == 1) str(R.string.analyse_faces) else str(R.string.analyse_faces_n, visual)) {
-                        val ids = files.filter { it.file.id in selection && (VaultRepository.isVideo(it.file.mimeType) || VaultRepository.isImage(it.file.mimeType)) }
-                            .map { it.file.id }
-                        if (ids.isNotEmpty()) {
-                            com.cripta.app.work.ConversionService.startFaceScan(ctx, manual = true, fileIds = ids)
-                            selection = emptySet()
-                        }
-                    })
-                    if (selection.size == 1) add(SelAction(CriptaIcons.Edit, str(R.string.rename)) { renameTargetId = selection.first() })
-                }
-                SelectionBar(actions)
-            }
-        },
-        floatingActionButton = {
-          // Height of the buttons on screen (0 while hidden), so the snackbar can sit above them.
-          Box(Modifier.onSizeChanged { fabStackPx = it.height }) {
-            if (!inSelection) {
-                AnimatedVisibility(
-                    visible = fabsVisible,
-                    enter = fadeIn(Motion.enter()) + slideInVertically(Motion.enter()) { it / 2 },
-                    exit = fadeOut(Motion.exit()) + slideOutVertically(Motion.exit()) { it / 2 },
-                ) {
-                    // "+" opens its actions in a column above it (adding things); "Apri a caso" is a
-                    // separate small button above it, since it opens rather than adds, hidden while
-                    // the actions are open (they take its place).
-                    // Centred column: the small "a caso" button sits exactly over the middle of the "+".
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        val here = pathNames.lastOrNull()
-                        val actions = buildList {
-                            add(FabAction(str(R.string.import_short), CriptaIcons.Upload,
-                                here?.let { str(R.string.import_files_in, it) } ?: str(R.string.import_files_root)) { fabExpanded = false; startImport() })
-                            add(FabAction(str(R.string.folder), CriptaIcons.CreateNewFolder,
-                                here?.let { str(R.string.new_folder_in, it) } ?: str(R.string.new_folder_root)) { fabExpanded = false; showNewFolder = true })
-                            if (display.showNoteFab) add(FabAction(str(R.string.default_note_name), CriptaIcons.Description,
-                                here?.let { str(R.string.new_note_in, it) } ?: str(R.string.new_note_root)) { fabExpanded = false; onNewNote(path.lastOrNull()?.id) })
-                        }
-                        if (display.showRandomFab) {
-                            val randomLabel = when {
-                                filters.active -> str(R.string.random_in_results)
-                                path.isNotEmpty() -> str(R.string.random_in_folder)
-                                else -> str(R.string.random_open)
-                            }
-                            // Kept in place (only faded) while the actions are open: removed, the
-                            // column would shrink and the "+" jump down under the finger.
-                            val randomAlpha by animateFloatAsState(if (fabExpanded) 0f else 1f, Motion.enter(Motion.SHORT), label = "randomFab")
-                            // DS cr-fab--small: 44dp, radius 14, surface-overlay, ink icon, the one float shadow.
-                            androidx.compose.material3.SmallFloatingActionButton(
-                                onClick = { if (!fabExpanded) vm.randomShuffleOpen(onOpenFile) },
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                                shape = com.cripta.app.ui.theme.RadiusMd,
-                                modifier = Modifier.minimumInteractiveComponentSize().size(44.dp).graphicsLayer { alpha = randomAlpha }
-                                    .then(if (fabExpanded) Modifier.clearAndSetSemantics { } else Modifier),
-                            ) { Icon(CriptaIcons.Shuffle, randomLabel) }
-                        }
-                        Box {
-                            // The actions stand above the "+", right edges aligned, and take no room in
-                            // the layout: opening them never moves the "+". Their height no longer has
-                            // to match the button's (a row beside it was taller than the "+": centred
-                            // it reached the navigation bar, lifted it looked off-centre).
-                            val gap = with(LocalDensity.current) { 16.dp.roundToPx() }
-                            val fabW = with(LocalDensity.current) { 60.dp.roundToPx() }
-                            Box(Modifier.align(Alignment.TopStart).layout { m, c ->
-                                val p = m.measure(c.copy(minWidth = 0, minHeight = 0,
-                                    maxWidth = androidx.compose.ui.unit.Constraints.Infinity,
-                                    maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
-                                layout(0, 0) { p.place(fabW - p.width, -p.height - gap) }
-                            }) {
-                                val origin = TransformOrigin(1f, 1f)
-                                androidx.compose.animation.AnimatedVisibility(
-                                    visible = fabExpanded,
-                                    enter = fadeIn(Motion.enter(Motion.MEDIUM)) +
-                                        scaleIn(Motion.enter(Motion.MEDIUM), initialScale = 0.9f, transformOrigin = origin),
-                                    exit = fadeOut(Motion.exit(Motion.SHORT)) +
-                                        scaleOut(Motion.exit(Motion.SHORT), targetScale = 0.9f, transformOrigin = origin),
-                                ) {
-                                    Box(Modifier.onSizeChanged { fabMenuPx = it.height }) { FabMenu(actions) }
-                                }
-                            }
-                            // "+" turns 45 degrees into an "x" while the actions are open.
-                            val fabRotation by animateFloatAsState(if (fabExpanded) 45f else 0f, Motion.enter(Motion.MEDIUM), label = "fabRot")
-                            // DS cr-fab: 60dp, radius 20, accent with on-accent icon.
-                            FloatingActionButton(
-                                onClick = { fabExpanded = !fabExpanded },
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(60.dp).semantics { this.stateDescription = if (fabExpanded) str(R.string.opened) else str(R.string.closed) },
-                            ) {
-                                Icon(
-                                    CriptaIcons.Add,
-                                    if (fabExpanded) str(R.string.close_actions) else str(R.string.add),
-                                    Modifier.size(28.dp).graphicsLayer { rotationZ = fabRotation },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-          }
         },
     ) { pad ->
       Box(Modifier.fillMaxSize().padding(pad)) {
@@ -1300,7 +1145,7 @@ fun VaultScreen(
             // Before the first level has been read there is nothing to say yet (not "empty").
             val firstRead = filesLevelState.value == LEVEL_UNKNOWN || foldersLevelState.value == LEVEL_UNKNOWN
             when {
-                firstRead && files.isEmpty() -> VaultSkeleton(columnCount, viewMode, display.showFileInfo, Modifier.fillMaxSize())
+                firstRead && files.isEmpty() -> VaultSkeleton(columnCount, viewMode, display.showFileInfo, Modifier.fillMaxSize(), bottomPadding = listBottom)
                 files.isEmpty() && !showFolders ->
                     EmptyState(filters.active, Modifier.fillMaxSize(),
                         onImport = { startImport() },
@@ -1333,6 +1178,7 @@ fun VaultScreen(
                         reorderEnabled = !filters.active,
                         gridState = gridState,
                         fileActions = { fileActions(it) },
+                        bottomPadding = listBottom,
                     )
                 else -> Box(Modifier.fillMaxSize()) {
                     LazyVerticalGrid(
@@ -1366,7 +1212,7 @@ fun VaultScreen(
                         .pointerInput(Unit) {
                             awaitEachGesture { gridDown[0] = awaitFirstDown(requireUnconsumed = false).id }
                         },
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = listBottom),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     // Grid: a little more air between rows than between columns, the name sits under each cover.
                     verticalArrangement = Arrangement.spacedBy(if (viewMode == ViewMode.GRID) 14.dp else 4.dp),
@@ -1455,17 +1301,105 @@ fun VaultScreen(
             )
             }
         }
-        // Snackbar: always above the navigation bar and above what is on the bottom edge right now
-        // (the "+" and "a caso" buttons, their open menu, or the selection bar), following them as
-        // they come and go.
-        val snackLift by androidx.compose.animation.core.animateDpAsState(
+        // Everything that floats over the content sits on one 16dp step from the floating bar (see
+        // DESIGN.md): the selection toolbar takes the bar's place, the notices sit 16dp above it,
+        // and the "+" 16dp above them, so a notice that appears lifts the buttons by its own height.
+        val barController = com.cripta.app.ui.LocalFloatingBarController.current
+        androidx.compose.runtime.DisposableEffect(inSelection, barController) {
+            barController?.hidden = inSelection
+            onDispose { barController?.hidden = false }
+        }
+        // Selection actions at the bottom, labelled and within thumb reach.
+        val selActions: List<SelAction>? = if (inSelection) {
+            val allFav = files.filter { it.file.id in selection }.all { it.file.isFavorite }
+            val videoCount = files.count { it.file.id in selection && VaultRepository.isVideo(it.file.mimeType) }
+            // By codec, as in the viewer: an MP4 holding AV1/VP9 is offered too. The file type
+            // gives a first answer at once, the codec check refines it.
+            val convertibleIds by produceState(
+                initialValue = files.filter { it.file.id in selection && VaultRepository.isVideo(it.file.mimeType) && it.file.mimeType != "video/mp4" }
+                    .map { it.file.id }.toSet(),
+                selection, files,
+            ) { value = vm.convertibleIds(selection) }
+            // produceState keeps its previous result while recomputing for a new selection:
+            // only offer (and convert) ids that are still selected right now.
+            val convertibleSel = convertibleIds intersect selection
+            val convertible = convertibleSel.size
+            val actions = buildList {
+                add(SelAction(CriptaIcons.Star, if (allFav) str(R.string.unfavorite_one) else str(R.string.favorite)) {
+                    favoriteWithUndo(selection.toList(), !allFav); selection = emptySet()
+                })
+                add(SelAction(CriptaIcons.Label, str(R.string.tags)) {
+                    if (selection.size == 1) tagTargetId = selection.first() else batchTag = true
+                })
+                add(SelAction(CriptaIcons.DriveFileMove, str(R.string.move)) { showMove = true })
+                add(SelAction(CriptaIcons.Delete, str(R.string.delete), destructive = true) { confirmMultiDelete = true })
+                add(SelAction(CriptaIcons.Download, str(R.string.export)) { downloadAsk = selection.toList() })
+                if (convertible > 0) add(SelAction(CriptaIcons.Autorenew, if (convertible == 1) str(R.string.convert_mp4_one) else str(R.string.convert_n, convertible)) {
+                    // Re-read at tap time: both states may have moved on since this bar was built.
+                    val ids = (convertibleIds intersect selection).toList()
+                    if (ids.isNotEmpty()) {
+                        if (!convertSettings.first) {
+                            convertAsk = ids
+                        } else {
+                            vm.convertToMp4(ids)
+                            notify(str(R.string.conversion_queued))
+                        }
+                        selection = emptySet()
+                    }
+                })
+                if (videoCount > 0) add(SelAction(CriptaIcons.Image, if (videoCount == 1) str(R.string.cover) else str(R.string.covers_n, videoCount)) {
+                    showRegenCover = true
+                })
+                // Intro and outro of the selected videos now, again even if analysed before.
+                if (videoCount > 0) add(SelAction(CriptaIcons.GraphicEq, if (videoCount == 1) str(R.string.analyse_intro) else str(R.string.analyse_n, videoCount)) {
+                    val ids = files.filter { it.file.id in selection && VaultRepository.isVideo(it.file.mimeType) }.map { it.file.id }
+                    if (ids.isNotEmpty()) {
+                        com.cripta.app.work.ConversionService.startIntroScan(ctx, manual = true, fileIds = ids)
+                        notify(str(R.string.intro_analysis_started))
+                        selection = emptySet()
+                    }
+                })
+                // Two analysed videos: how much audio their starts share (to check the recognition).
+                if (videoCount == 2 && selection.size == 2) add(SelAction(CriptaIcons.GraphicEq, str(R.string.audio_compare_short)) {
+                    val (a, b) = selection.toList()
+                    vm.compareAudio(a, b) { compareTitle = str(R.string.audio_compare); compareResult = it }
+                })
+                // Any selected photos or videos: look for faces in them now (a manual face scan).
+                val visual = files.count { it.file.id in selection && (VaultRepository.isVideo(it.file.mimeType) || VaultRepository.isImage(it.file.mimeType)) }
+                if (visual > 0) add(SelAction(CriptaIcons.Face, if (visual == 1) str(R.string.analyse_faces) else str(R.string.analyse_faces_n, visual)) {
+                    val ids = files.filter { it.file.id in selection && (VaultRepository.isVideo(it.file.mimeType) || VaultRepository.isImage(it.file.mimeType)) }
+                        .map { it.file.id }
+                    if (ids.isNotEmpty()) {
+                        com.cripta.app.work.ConversionService.startFaceScan(ctx, manual = true, fileIds = ids)
+                        selection = emptySet()
+                    }
+                })
+                if (selection.size == 1) add(SelAction(CriptaIcons.Edit, str(R.string.rename)) { renameTargetId = selection.first() })
+            }
+            actions
+        } else null
+        // The last actions stay on while the toolbar leaves, so it does not change as it fades.
+        var lastSelActions by remember { mutableStateOf(emptyList<SelAction>()) }
+        androidx.compose.runtime.SideEffect { if (selActions != null) lastSelActions = selActions }
+        run {
+            val shift = with(LocalDensity.current) { 28.dp.roundToPx() }
+            AnimatedVisibility(
+                visible = inSelection,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                enter = fadeIn(Motion.enter(Motion.MEDIUM)) + slideInVertically(Motion.enter(Motion.MEDIUM)) { shift },
+                exit = fadeOut(Motion.exit(Motion.MEDIUM)) + slideOutVertically(Motion.exit(Motion.MEDIUM)) { shift },
+            ) { SelectionBar(selActions ?: lastSelActions) }
+        }
+        var snackHostPx by remember { mutableIntStateOf(0) }
+        com.cripta.app.ui.components.CriptaSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).onSizeChanged { snackHostPx = it.height })
+        // The "+" and "a caso" buttons: 16dp above the bar, above a notice when there is one (its host
+        // carries 12dp of margin of its own, 4dp of which are part of the step).
+        val fabBottom by androidx.compose.animation.core.animateDpAsState(
             with(LocalDensity.current) {
-                if (inSelection || fabStackPx == 0) 8.dp
-                else (fabStackPx + if (fabExpanded) fabMenuPx else 0).toDp() + 16.dp + 12.dp
+                bar.top + FloatingBar.Margin + (if (snackHostPx > 0) snackHostPx.toDp() - 8.dp else 0.dp)
             },
-            Motion.enter(Motion.MEDIUM), label = "snackLift",
+            Motion.enter(Motion.MEDIUM), label = "fabBottom",
         )
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = snackLift))
         // Scrim behind the open speed-dial: dims the content and closes the menu on tap.
         AnimatedVisibility(
             visible = fabExpanded && !inSelection,
@@ -1482,6 +1416,94 @@ fun VaultScreen(
                     },
             )
         }
+          // Height of the buttons on screen (0 while hidden), so the snackbar can sit above them.
+          Box(Modifier.align(Alignment.BottomEnd).padding(end = FloatingBar.Margin, bottom = fabBottom)) {
+            if (!inSelection) {
+                AnimatedVisibility(
+                    visible = fabsVisible,
+                    enter = fadeIn(Motion.enter()) + slideInVertically(Motion.enter()) { it / 2 },
+                    exit = fadeOut(Motion.exit()) + slideOutVertically(Motion.exit()) { it / 2 },
+                ) {
+                    // "+" opens its actions in a column above it (adding things); "Apri a caso" is a
+                    // separate small button above it, since it opens rather than adds, hidden while
+                    // the actions are open (they take its place).
+                    // Centred column: the small "a caso" button sits exactly over the middle of the "+".
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        val here = pathNames.lastOrNull()
+                        val actions = buildList {
+                            add(FabAction(str(R.string.import_short), CriptaIcons.Upload,
+                                here?.let { str(R.string.import_files_in, it) } ?: str(R.string.import_files_root)) { fabExpanded = false; startImport() })
+                            add(FabAction(str(R.string.folder), CriptaIcons.CreateNewFolder,
+                                here?.let { str(R.string.new_folder_in, it) } ?: str(R.string.new_folder_root)) { fabExpanded = false; showNewFolder = true })
+                            if (display.showNoteFab) add(FabAction(str(R.string.default_note_name), CriptaIcons.Description,
+                                here?.let { str(R.string.new_note_in, it) } ?: str(R.string.new_note_root)) { fabExpanded = false; onNewNote(path.lastOrNull()?.id) })
+                        }
+                        if (display.showRandomFab) {
+                            val randomLabel = when {
+                                filters.active -> str(R.string.random_in_results)
+                                path.isNotEmpty() -> str(R.string.random_in_folder)
+                                else -> str(R.string.random_open)
+                            }
+                            // Kept in place (only faded) while the actions are open: removed, the
+                            // column would shrink and the "+" jump down under the finger.
+                            val randomAlpha by animateFloatAsState(if (fabExpanded) 0f else 1f, Motion.enter(Motion.SHORT), label = "randomFab")
+                            // DS cr-fab--small: 44dp, radius 14, surface-overlay, ink icon, the one float shadow.
+                            androidx.compose.material3.SmallFloatingActionButton(
+                                onClick = { if (!fabExpanded) vm.randomShuffleOpen(onOpenFile) },
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                elevation = fabElevation,
+                                shape = com.cripta.app.ui.theme.RadiusMd,
+                                modifier = Modifier.minimumInteractiveComponentSize().size(44.dp).graphicsLayer { alpha = randomAlpha }
+                                    .then(if (fabExpanded) Modifier.clearAndSetSemantics { } else Modifier),
+                            ) { Icon(CriptaIcons.Shuffle, randomLabel) }
+                        }
+                        Box {
+                            // The actions stand above the "+", right edges aligned, and take no room in
+                            // the layout: opening them never moves the "+". Their height no longer has
+                            // to match the button's (a row beside it was taller than the "+": centred
+                            // it reached the navigation bar, lifted it looked off-centre).
+                            val gap = with(LocalDensity.current) { 16.dp.roundToPx() }
+                            val fabW = with(LocalDensity.current) { 60.dp.roundToPx() }
+                            Box(Modifier.align(Alignment.TopStart).layout { m, c ->
+                                val p = m.measure(c.copy(minWidth = 0, minHeight = 0,
+                                    maxWidth = androidx.compose.ui.unit.Constraints.Infinity,
+                                    maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+                                layout(0, 0) { p.place(fabW - p.width, -p.height - gap) }
+                            }) {
+                                val origin = TransformOrigin(1f, 1f)
+                                androidx.compose.animation.AnimatedVisibility(
+                                    visible = fabExpanded,
+                                    enter = fadeIn(Motion.enter(Motion.MEDIUM)) +
+                                        scaleIn(Motion.enter(Motion.MEDIUM), initialScale = 0.9f, transformOrigin = origin),
+                                    exit = fadeOut(Motion.exit(Motion.SHORT)) +
+                                        scaleOut(Motion.exit(Motion.SHORT), targetScale = 0.9f, transformOrigin = origin),
+                                ) {
+                                    FabMenu(actions)
+                                }
+                            }
+                            // "+" turns 45 degrees into an "x" while the actions are open.
+                            val fabRotation by animateFloatAsState(if (fabExpanded) 45f else 0f, Motion.enter(Motion.MEDIUM), label = "fabRot")
+                            // DS cr-fab: 60dp, radius 20, accent with on-accent icon.
+                            FloatingActionButton(
+                                onClick = { fabExpanded = !fabExpanded },
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                elevation = fabElevation,
+                                modifier = Modifier.size(60.dp).semantics { this.stateDescription = if (fabExpanded) str(R.string.opened) else str(R.string.closed) },
+                            ) {
+                                Icon(
+                                    CriptaIcons.Add,
+                                    if (fabExpanded) str(R.string.close_actions) else str(R.string.add),
+                                    Modifier.size(28.dp).graphicsLayer { rotationZ = fabRotation },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+          }
       }
     }
     }

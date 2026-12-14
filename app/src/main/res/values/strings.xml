@@ -444,6 +444,7 @@
     <string name="home_folders">Folders</string>
     <string name="tab_download">Download</string>
     <string name="tab_settings">Settings</string>
+    <string name="nav_sections">Sections</string>
     <string name="share_import_failed">Couldn\'t start importing the shared files</string>
     <string name="open_media">Open the media</string>
     <string name="face_scene">Scene</string>

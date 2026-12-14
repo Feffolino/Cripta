@@ -444,6 +444,7 @@
     <string name="home_folders">फ़ोल्डर</string>
     <string name="tab_download">डाउनलोड</string>
     <string name="tab_settings">सेटिंग</string>
+    <string name="nav_sections">अनुभाग</string>
     <string name="share_import_failed">साझा फ़ाइलों का आयात शुरू नहीं हो सका</string>
     <string name="open_media">मीडिया खोलें</string>
     <string name="face_scene">दृश्य</string>

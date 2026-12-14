@@ -1,5 +1,6 @@
 package com.cripta.app.ui.settings
 
+import com.cripta.app.ui.components.breakableName
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.material3.minimumInteractiveComponentSize
 import com.cripta.app.R
@@ -313,7 +314,7 @@ private fun IntroResultsPage(
                     navigationIcon = { IconButton(onClick = onClose) { Icon(CriptaIcons.ArrowBack, str(R.string.back)) } },
                 )
             },
-            snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
+            snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(snackbar) },
         ) { pad ->
             LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp, 4.dp, 16.dp, 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -488,7 +489,7 @@ private fun EntryRow(e: IntroRepository.Entry, thumb: suspend (com.cripta.app.da
             shape = com.cripta.app.ui.theme.CoverShapeSmall)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(e.file.originalName, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(e.file.originalName.breakableName(), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             when {
                 e.skipReason != null -> Text(e.skipReason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 e.intro == null && e.outro == null -> Text(str(R.string.intro_none_nor_ending), style = MaterialTheme.typography.bodySmall,

@@ -72,11 +72,21 @@ class LocaleFormattingTest {
 
     @Test
     fun aSizeThatRoundsUpToTheNextUnitIsWrittenInIt() {
-        assertEquals("1.0 MB", formatBytes(1_048_575))
-        assertEquals("1.0 GB", formatBytes(1_073_741_823))
-        assertEquals("1023.9 KB", formatBytes(1_048_524))
-        assertEquals("1023 B", formatBytes(1023))
+        assertEquals("1.0 MB", spaced(formatBytes(1_048_575)))
+        assertEquals("1.0 GB", spaced(formatBytes(1_073_741_823)))
+        assertEquals("1023.9 KB", spaced(formatBytes(1_048_524)))
+        assertEquals("1023 B", spaced(formatBytes(1023)))
     }
+
+    @Test
+    fun aSizeNeverEndsALineWithoutItsUnit() {
+        // A no-break space between the number and the unit: "3.1" and "MB" stay together.
+        assertEquals("1.0\u00A0MB", formatBytes(1_048_575))
+        assertEquals("0\u00A0B", formatBytes(0))
+    }
+
+    /** The no-break space of a size, as the plain one the expectations are written with. */
+    private fun spaced(text: String?) = text?.replace('\u00A0', ' ')
 
     private fun checkFormatting(
         language: String,
@@ -105,8 +115,8 @@ class LocaleFormattingTest {
         val group = groupByDay(listOf(file)).single()
         assertEquals("localized date heading", date, group.first)
         assertEquals(listOf(file), group.second)
-        assertEquals("localized size", bytes, formatBytes(file.file.sizeBytes))
-        assertEquals("localized zero size", zeroBytes, formatBytes(0))
+        assertEquals("localized size", bytes, spaced(formatBytes(file.file.sizeBytes)))
+        assertEquals("localized zero size", zeroBytes, spaced(formatBytes(0)))
         assertEquals("localized duration", duration, formatDuration(3_661_000))
         assertEquals("localized count", count, formatCount(12_345))
     }

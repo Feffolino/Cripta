@@ -163,11 +163,12 @@ internal fun FileCell(
 
 /** The grid / list while the first level is read: covers and name lines of the same size, same gaps. */
 @Composable
-internal fun VaultSkeleton(columns: Int, viewMode: ViewMode, showInfo: Boolean, modifier: Modifier = Modifier) {
+internal fun VaultSkeleton(columns: Int, viewMode: ViewMode, showInfo: Boolean, modifier: Modifier = Modifier,
+                           bottomPadding: androidx.compose.ui.unit.Dp = 16.dp) {
     val list = viewMode == ViewMode.LIST
     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
         androidx.compose.foundation.lazy.grid.GridCells.Fixed(columns), modifier, userScrollEnabled = false,
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottomPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(if (list) 4.dp else 14.dp),
     ) {
@@ -737,6 +738,8 @@ internal fun ReorderableFileGrid(
     gridState: androidx.compose.foundation.lazy.grid.LazyGridState = rememberLazyGridState(),
     /** A file's TalkBack actions of the normal grid (favourite, tags, rename, move, delete). */
     fileActions: (FileWithTags) -> List<CustomAccessibilityAction> = { emptyList() },
+    /** Under the last row: the floating bar and the "+" must not cover it. */
+    bottomPadding: androidx.compose.ui.unit.Dp = 96.dp,
 ) {
     // The per-item tap handler is keyed on the file id only: read the latest callback, or a tap
     // would keep doing what it did when the cell first appeared (e.g. open while selecting).
@@ -830,7 +833,7 @@ internal fun ReorderableFileGrid(
             columns = GridCells.Fixed(columns),
             state = gridState,
             modifier = Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = bottomPadding),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

@@ -104,7 +104,7 @@ fun FavoritesScreen(
                 },
             )
         },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(snackbar) },
     ) { pad ->
         val phase = when {
             favoritesOrNull == null || foldersOrNull == null -> FavPhase.Loading
