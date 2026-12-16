@@ -105,7 +105,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import com.cripta.app.data.SortKey
 import com.cripta.app.data.ViewMode
@@ -1391,7 +1390,7 @@ fun VaultScreen(
             ) { SelectionBar(selActions ?: lastSelActions) }
         }
         var snackHostPx by remember { mutableIntStateOf(0) }
-        com.cripta.app.ui.components.CriptaSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).onSizeChanged { snackHostPx = it.height })
+        com.cripta.app.ui.components.CriptaSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter), onHeight = { snackHostPx = it })
         // The "+" and "a caso" buttons: 16dp above the bar, above a notice when there is one (its host
         // carries 12dp of margin of its own, 4dp of which are part of the step).
         val fabBottom by androidx.compose.animation.core.animateDpAsState(
