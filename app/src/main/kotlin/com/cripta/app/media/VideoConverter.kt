@@ -102,7 +102,16 @@ class VideoConverter @Inject constructor(
             .setEnableFallback(true)
             .setRequestedVideoEncoderSettings(encoderSettings)
             .build()
+        // Decoder at full speed: media3 leaves its operating rate unset, and a hardware decoder then
+        // paces itself for playback, which held the whole export back (the encoder already runs at
+        // its maximum rate by default).
+        val decoderFactory = androidx.media3.transformer.DefaultDecoderFactory.Builder(context)
+            .setShouldConfigureOperatingRate(true)
+            .build()
+        val assetLoaderFactory = androidx.media3.transformer.DefaultAssetLoaderFactory(
+            context, decoderFactory, androidx.media3.common.util.Clock.DEFAULT, null)
         transformer = Transformer.Builder(context)
+            .setAssetLoaderFactory(assetLoaderFactory)
             .setVideoMimeType(if (hevc) MimeTypes.VIDEO_H265 else MimeTypes.VIDEO_H264)
             .setAudioMimeType(MimeTypes.AUDIO_AAC)
             .setEncoderFactory(encoderFactory)
