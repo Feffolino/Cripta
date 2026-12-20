@@ -8,6 +8,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.ExportException
+import com.cripta.app.logException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -41,11 +42,41 @@ class VideoConverter @Inject constructor(
     suspend fun toMp4(src: File, out: File, videoBitrate: Int? = null, onProgress: (Int) -> Unit = {}): Unit =
         export(MediaItem.fromUri(Uri.fromFile(src)), out, videoBitrate = videoBitrate, onProgress = onProgress)
 
+    /**
+     * Re-encode [src] smaller: scaled so its shorter side is at most [shortSide] (when it is
+     * bigger), at [videoBitrate], as H.265 when [hevc] (see [hevcEncoderAvailable]) else H.264.
+     * Audio is re-encoded to AAC. Same threading rules as [toMp4].
+     */
+    suspend fun compress(
+        src: File, out: File, videoBitrate: Int, shortSide: Int?, hevc: Boolean, onProgress: (Int) -> Unit = {},
+    ) {
+        val item = MediaItem.fromUri(Uri.fromFile(src))
+        try {
+            export(item, out, videoBitrate = videoBitrate, onProgress = onProgress,
+                shortSide = shortSide, hevc = hevc, constantBitrate = true)
+        } catch (e: ExportException) {
+            // An encoder that refuses a constant bitrate still encodes in its variable mode, only less precisely.
+            logException(android.util.Log.WARN, "VideoConverter", "constant bitrate refused, retrying variable", e)
+            out.delete()
+            export(item, out, videoBitrate = videoBitrate, onProgress = onProgress,
+                shortSide = shortSide, hevc = hevc, constantBitrate = false)
+        }
+    }
+
+
     private suspend fun export(
         source: MediaItem,
         out: File,
         videoBitrate: Int?,
         onProgress: (Int) -> Unit,
+        shortSide: Int? = null,
+        hevc: Boolean = false,
+        /**
+         * Constant bitrate: the hardware encoder in its default variable mode overshoots a low target
+         * a lot (a 720p request came out at twice the bitrate), which is not what a "make it smaller"
+         * with a size estimate can accept.
+         */
+        constantBitrate: Boolean = false,
     ): Unit = suspendCancellableCoroutine { cont ->
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
         lateinit var transformer: Transformer
@@ -62,14 +93,17 @@ class VideoConverter @Inject constructor(
         // when the device encoder rejects the source resolution/profile; request a bitrate that fits
         // the resolution so the output isn't blocky.
         val encoderSettings = androidx.media3.transformer.VideoEncoderSettings.Builder()
-            .apply { if (videoBitrate != null) setBitrate(videoBitrate) }
+            .apply {
+                if (videoBitrate != null) setBitrate(videoBitrate)
+                if (constantBitrate) setBitrateMode(android.media.MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
+            }
             .build()
         val encoderFactory = androidx.media3.transformer.DefaultEncoderFactory.Builder(context)
             .setEnableFallback(true)
             .setRequestedVideoEncoderSettings(encoderSettings)
             .build()
         transformer = Transformer.Builder(context)
-            .setVideoMimeType(MimeTypes.VIDEO_H264)
+            .setVideoMimeType(if (hevc) MimeTypes.VIDEO_H265 else MimeTypes.VIDEO_H264)
             .setAudioMimeType(MimeTypes.AUDIO_AAC)
             .setEncoderFactory(encoderFactory)
             .addListener(object : Transformer.Listener {
@@ -89,7 +123,12 @@ class VideoConverter @Inject constructor(
             })
             .build()
 
-        val edited = EditedMediaItem.Builder(source).build()
+        val edited = EditedMediaItem.Builder(source)
+            .apply {
+                if (shortSide != null) setEffects(androidx.media3.transformer.Effects(
+                    emptyList(), listOf(androidx.media3.effect.Presentation.createForShortSide(shortSide))))
+            }
+            .build()
         // The deprecated item constructor keeps the tracks of the source as they are (what
         // Transformer uses for single-asset exports); withAudioAndVideoFrom would add a silent
         // audio track to a video without sound.

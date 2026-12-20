@@ -1502,10 +1502,9 @@
     <string name="filters_and_sort">Фильтры и сортировка</string>
     <string name="folder_actions">Действия с папкой</string>
     <string name="unfavorite_one">Убрать из избранного</string>
-    <string name="convert_mp4_one">Преобразовать в MP4</string>
     <string name="convert_n">Преобразовать (%1$s)</string>
     <string name="conversion_queued">Конвертация в очереди и продолжится в фоне</string>
-    <string name="covers_n">Обложки (%1$s)</string>
+    <string name="covers">Обложки</string>
     <string name="analyse_intro">Анализировать заставку</string>
     <string name="analyse_n">Анализировать (%1$s)</string>
     <string name="intro_analysis_started">Анализ заставок и финалов начат</string>
@@ -2326,4 +2325,24 @@
     <string name="restore_settings_failed">Настройки не восстановлены: задайте их заново в настройках</string>
     <string name="face_candidate_n">Лицо %1$d из %2$d</string>
     <string name="face_quality_good">хорошее</string>
+    <string name="compress_video">Сжать</string>
+    <string name="compress_q">Сжать видео?</string>
+    <string name="compress_q_many">Сжать эти видео?</string>
+    <string name="compress_keeps_original">Оригинал остаётся, пока не выберете</string>
+    <string name="compress_mixed">Разное</string>
+    <string name="compress_all">Все</string>
+    <string name="compress_from">из %1$s</string>
+    <string name="compress_more_quality">Выше качество</string>
+    <string name="compress_smaller">Меньше размер</string>
+    <string name="compress_how_much">Степень сжатия</string>
+    <string name="compress_light">Лёгкое</string>
+    <string name="compress_balanced">Баланс</string>
+    <string name="compress_small">Малое</string>
+    <string name="compression_started">Сжатие запущено: продолжается в фоне</string>
+    <string name="compress_no_gain">копия не стала бы меньше</string>
+    <string name="n_compress_failed">Не сжато</string>
+    <string name="compress_estimate">≈ %1$s · −%2$d%%</string>
+    <string name="compress_estimate_none">Уже сжато</string>
+    <string name="n_compress">Сжатие</string>
+    <string name="kind_compress">Сжатие</string>
 </resources>

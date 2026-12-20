@@ -1331,10 +1331,9 @@
     <string name="filters_and_sort">フィルターと並び順</string>
     <string name="folder_actions">フォルダーの操作</string>
     <string name="unfavorite_one">お気に入りから削除</string>
-    <string name="convert_mp4_one">MP4 変換</string>
     <string name="convert_n">変換（%1$s）</string>
     <string name="conversion_queued">変換をキューに追加しました。バックグラウンドで続きます</string>
-    <string name="covers_n">カバー（%1$s）</string>
+    <string name="covers">カバー</string>
     <string name="analyse_intro">オープニングを解析</string>
     <string name="analyse_n">解析（%1$s）</string>
     <string name="intro_analysis_started">オープニングとエンディングの解析を開始しました</string>
@@ -2095,4 +2094,24 @@
     <string name="restore_settings_failed">設定は復元されませんでした。設定で再度指定してください</string>
     <string name="face_candidate_n">顔 %1$d/%2$d</string>
     <string name="face_quality_good">良好</string>
+    <string name="compress_video">圧縮</string>
+    <string name="compress_q">動画を圧縮しますか？</string>
+    <string name="compress_q_many">選んだ動画を圧縮しますか？</string>
+    <string name="compress_keeps_original">元の動画は選ぶまで残ります</string>
+    <string name="compress_mixed">混在</string>
+    <string name="compress_all">すべて</string>
+    <string name="compress_from">元 %1$s</string>
+    <string name="compress_more_quality">画質優先</string>
+    <string name="compress_smaller">サイズ優先</string>
+    <string name="compress_how_much">圧縮の強さ</string>
+    <string name="compress_light">軽め</string>
+    <string name="compress_balanced">標準</string>
+    <string name="compress_small">小さめ</string>
+    <string name="compression_started">圧縮を開始しました。バックグラウンドで続行します</string>
+    <string name="compress_no_gain">コピーが小さくならない</string>
+    <string name="n_compress_failed">圧縮なし</string>
+    <string name="compress_estimate">≈ %1$s · −%2$d%%</string>
+    <string name="compress_estimate_none">圧縮済み</string>
+    <string name="n_compress">圧縮中</string>
+    <string name="kind_compress">圧縮</string>
 </resources>

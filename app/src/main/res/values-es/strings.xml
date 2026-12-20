@@ -1445,10 +1445,9 @@
     <string name="filters_and_sort">Filtros y orden</string>
     <string name="folder_actions">Acciones de la carpeta</string>
     <string name="unfavorite_one">Quitar favorito</string>
-    <string name="convert_mp4_one">Convertir a MP4</string>
     <string name="convert_n">Convertir (%1$s)</string>
     <string name="conversion_queued">Conversión en cola: continúa en segundo plano</string>
-    <string name="covers_n">Portadas (%1$s)</string>
+    <string name="covers">Portadas</string>
     <string name="analyse_intro">Analizar intro</string>
     <string name="analyse_n">Analizar (%1$s)</string>
     <string name="intro_analysis_started">Análisis de intro y final iniciado</string>
@@ -2249,4 +2248,24 @@
     <string name="restore_settings_failed">Ajustes no restaurados: vuelve a configurarlos en Ajustes</string>
     <string name="face_candidate_n">Cara %1$d de %2$d</string>
     <string name="face_quality_good">bueno</string>
+    <string name="compress_video">Comprimir</string>
+    <string name="compress_q">¿Comprimir el vídeo?</string>
+    <string name="compress_q_many">¿Comprimir los vídeos?</string>
+    <string name="compress_keeps_original">El original se conserva hasta que elijas</string>
+    <string name="compress_mixed">Mixto</string>
+    <string name="compress_all">Todos</string>
+    <string name="compress_from">de %1$s</string>
+    <string name="compress_more_quality">Más calidad</string>
+    <string name="compress_smaller">Más pequeño</string>
+    <string name="compress_how_much">Cuánto comprimir</string>
+    <string name="compress_light">Ligera</string>
+    <string name="compress_balanced">Equilibrada</string>
+    <string name="compress_small">Pequeña</string>
+    <string name="compression_started">Compresión iniciada: continúa en segundo plano</string>
+    <string name="compress_no_gain">la copia no sería más pequeña</string>
+    <string name="n_compress_failed">No comprimido</string>
+    <string name="compress_estimate">≈ %1$s · −%2$d%%</string>
+    <string name="compress_estimate_none">Ya compacto</string>
+    <string name="n_compress">Comprimiendo</string>
+    <string name="kind_compress">Comprimir</string>
 </resources>

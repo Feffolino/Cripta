@@ -201,6 +201,10 @@ data class Settings(
     val convertAfter: ConvertAfter = ConvertAfter.REPLACE,
     /** False until the user picked (and chose to remember) what happens after a conversion. */
     val convertAfterChosen: Boolean = false,
+    /** The last compression choice ([com.cripta.app.media.CompressChoice.encode]), offered first next time; null: never compressed. */
+    val compressChoice: String? = null,
+    /** The last "Su misura" size, as a share of the original, so the slider starts where it was left. */
+    val compressPercent: Int = 35,
     /** How long the page search keeps the sites' cookies, cache and storage. */
     val browserKeep: BrowserKeep = BrowserKeep.APP,
 )
@@ -251,6 +255,8 @@ class SettingsStore @Inject constructor(
     private val dlHeightKey = intPreferencesKey("dl_height")
     private val convertAfterKey = intPreferencesKey("convert_after")
     private val convertAfterChosenKey = booleanPreferencesKey("convert_after_chosen")
+    private val compressChoiceKey = stringPreferencesKey("compress_choice")
+    private val compressPercentKey = intPreferencesKey("compress_percent")
     private val browserKeepKey = intPreferencesKey("browser_keep")
     private val seekStepKey = intPreferencesKey("seek_step_sec")
     private val gestureKey = booleanPreferencesKey("gesture_controls")
@@ -369,6 +375,8 @@ class SettingsStore @Inject constructor(
             trashDays = (p[trashDaysKey] ?: 7).coerceIn(1, 90),
             convertAfter = ConvertAfter.entries.getOrElse(p[convertAfterKey] ?: 0) { ConvertAfter.REPLACE },
             convertAfterChosen = p[convertAfterChosenKey] ?: false,
+            compressChoice = p[compressChoiceKey],
+            compressPercent = p[compressPercentKey] ?: 35,
             browserKeep = BrowserKeep.entries.getOrElse(p[browserKeepKey] ?: BrowserKeep.APP.ordinal) { BrowserKeep.APP },
             downloadDefaults = DownloadDefaults(
                 folderId = p[dlFolderKey]?.takeIf { it >= 0 },
@@ -532,6 +540,9 @@ class SettingsStore @Inject constructor(
     suspend fun setRecentTagsCount(v: Int) { context.dataStore.edit { it[recentTagsCountKey] = v.coerceIn(1, 20) } }
     suspend fun setViewerQuickTags(v: Boolean) { context.dataStore.edit { it[quickTagsKey] = v } }
     suspend fun setConvertAfter(v: ConvertAfter) { context.dataStore.edit { it[convertAfterKey] = v.ordinal; it[convertAfterChosenKey] = true } }
+    suspend fun setCompressChoice(choice: String, percent: Int) {
+        context.dataStore.edit { it[compressChoiceKey] = choice; it[compressPercentKey] = percent }
+    }
     suspend fun setBrowserKeep(v: BrowserKeep) { context.dataStore.edit { it[browserKeepKey] = v.ordinal } }
     suspend fun setResumePlayback(v: Boolean) { context.dataStore.edit { it[resumeKey] = v } }
     suspend fun setTrashEnabled(v: Boolean) { context.dataStore.edit { it[trashKey] = v } }
@@ -622,7 +633,7 @@ class SettingsStore @Inject constructor(
                 swipeCloseKey, splitDetailsKey, holdSpeedOnKey, holdSpeedKey, controlsTimeoutKey)
             "ANALISI" -> listOf(introAnalyzeKey, introQuickKey, introAutoKey, outroAutoKey, facesAnalyzeKey, faceMomentsKey, peopleHomeKey, facesModeKey)
             "SICUREZZA" -> listOf(autoLock, allowShotsKey)
-            "IMPORT" -> listOf(delPolicy, convertAfterKey, convertAfterChosenKey, browserKeepKey)
+            "IMPORT" -> listOf(delPolicy, convertAfterKey, convertAfterChosenKey, compressChoiceKey, compressPercentKey, browserKeepKey)
             else -> emptyList()
         }
         if (keys.isNotEmpty()) context.dataStore.edit { p -> keys.forEach { p.remove(it) } }

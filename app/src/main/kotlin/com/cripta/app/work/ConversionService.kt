@@ -348,13 +348,17 @@ class ConversionService : Service() {
                         exportBatch(ids, intent.getStringExtra(EX_TREE)?.let(Uri::parse))
                     }
                     MODE_CONVERT -> {
+                        val compress = com.cripta.app.media.CompressChoice.decode(intent.getStringExtra(EX_COMPRESS))
+                        // A lossy compression always asks what to do with the original at the end.
                         val after = intent.getIntExtra(EX_CONVERT_AFTER, -1)
                             .let { i -> com.cripta.app.data.ConvertAfter.entries.getOrNull(i) }
+                            ?: com.cripta.app.data.ConvertAfter.ASK.takeIf { compress != null }
                         intent.getStringExtra(EX_ID)?.let { fid ->
                             // Persisted until done, so a queued conversion survives the app being killed.
                             repo.putPendingJob("conv-$fid", "convert",
-                                org.json.JSONObject().put("id", fid).put("after", after?.ordinal ?: -1).toString())
-                            try { convertOne(fid, after) } finally {
+                                org.json.JSONObject().put("id", fid).put("after", after?.ordinal ?: -1)
+                                    .put("compress", compress?.encode() ?: "").toString())
+                            try { convertOne(fid, after, compress) } finally {
                                 try { repo.deletePendingJob("conv-$fid") } finally { convertsQueued.remove(fid) }
                             }
                         }
@@ -802,7 +806,11 @@ class ConversionService : Service() {
      * frames decodable across the whole video) before it is imported; the original is never
      * shredded here — at most it is moved to the trash when "Sostituisci" is chosen.
      */
-    private suspend fun convertOne(id: String, afterOverride: com.cripta.app.data.ConvertAfter? = null) {
+    private suspend fun convertOne(
+        id: String,
+        afterOverride: com.cripta.app.data.ConvertAfter? = null,
+        compress: com.cripta.app.media.CompressChoice? = null,
+    ) {
         if (repo.fileById(id) == null) return
         repo.setConverting(id, true)
         // Counted outside update(): its lambda re-runs on a contended write, counting this twice.
@@ -841,25 +849,62 @@ class ConversionService : Service() {
         // No file names in notifications (the in-app banner shows it, behind the lock).
         val queued = { convertWaiting.get().let { if (it > 0) str(R.string.n_n_queued, it) else null } }
         val eta = EtaEstimator()
-        notify(build(str(R.string.n_convert), 0, sub = str(R.string.n_preparing_video), indeterminate = true, header = queued(),
-            cancelable = true, cancelMode = MODE_CANCEL_CONVERT, kind = ResultKind.CONVERT))
+        // A compression says so in the notification and in the island; it runs the conversion's way.
+        val title = str(if (compress != null) R.string.n_compress else R.string.n_convert)
+        val islandName = if (compress != null) str(R.string.kind_compress) else null
+        // The island's line is short: a compression gives it only the time left (the ring and the
+        // chip already say the percentage), no "Codifica 42%" or "Preparazione".
+        notify(build(title, 0, sub = if (compress != null) null else str(R.string.n_preparing_video), indeterminate = true, header = queued(),
+            cancelable = true, cancelMode = MODE_CANCEL_CONVERT, kind = ResultKind.CONVERT, kindLabel = islandName))
         var src: java.io.File? = null
         var out: java.io.File? = null
         var result: Pair<Boolean, String>? = null
         try {
+            // Compression: from the video's known length and size, a clip that cannot shrink (already
+            // compact) is dropped before anything is decrypted or encoded.
+            val hevc = compress != null && com.cripta.app.media.CompressLevel.hevcEncoderAvailable()
+            val item = file.durationMs?.takeIf { it > 0 }?.let {
+                com.cripta.app.media.CompressLevel.Item(file.width ?: 1920, file.height ?: 1080, it, file.sizeBytes)
+            }
+            if (compress != null && item != null && !compress.worthIt(item, hevc)) {
+                val problem = str(R.string.compress_no_gain)
+                result = false to str(R.string.n_convert_discarded, problem)
+                notifyResult(str(R.string.n_compress_failed), str(R.string.n_original_untouched_sep, problem.replaceFirstChar { it.uppercase() }), state = ResultState.FAILED)
+                return
+            }
             val suffix = file.originalName.substringAfterLast('.', "mpg")
             src = repo.decryptToTempFile(file, suffix)
             out = repo.newTempFile("mp4")
             val bitrate = targetBitrate(file.width, file.height)
             // Transformer requires a Looper; the service main thread has one.
             repo.setConversionProgress(0)
+            val progress = { pct: Int ->
+                repo.setConversionProgress(pct)
+                repo.updateConvertStatus { it.copy(pct = pct, waiting = convertWaiting.get()) }
+                notify(build(title, pct, sub = if (compress != null) null else str(R.string.n_encoding_pct, pct), eta = eta.left(pct / 100f), header = queued(),
+                    cancelable = true, cancelMode = MODE_CANCEL_CONVERT, kind = ResultKind.CONVERT, kindLabel = islandName))
+            }
             withContext(Dispatchers.Main) {
-                converter.toMp4(src!!, out!!, bitrate) { pct ->
-                    repo.setConversionProgress(pct)
-                    repo.updateConvertStatus { it.copy(pct = pct, waiting = convertWaiting.get()) }
-                    notify(build(str(R.string.n_convert), pct, sub = str(R.string.n_encoding_pct, pct), eta = eta.left(pct / 100f), header = queued(),
-                        cancelable = true, cancelMode = MODE_CANCEL_CONVERT, kind = ResultKind.CONVERT))
+                if (compress == null) converter.toMp4(src!!, out!!, bitrate, progress)
+                else {
+                    // Unknown size (never probed): a 1080p guess, the level's cap still applies.
+                    val w = file.width ?: 1920
+                    val h = file.height ?: 1080
+                    // No length known: a custom share of the size cannot be worked out, so the middle level stands in.
+                    val plan = if (item != null) compress.plan(item, hevc) else {
+                        val level = (compress as? com.cripta.app.media.CompressChoice.Preset)?.level ?: com.cripta.app.media.CompressLevel.BALANCED
+                        com.cripta.app.media.CompressChoice.Plan(level.shortSide.takeIf { level.needsScaling(w, h) }, level.bitrate(w, h, hevc))
+                    }
+                    converter.compress(src!!, out!!, plan.videoBitrate, plan.shortSide, hevc, progress)
                 }
+            }
+            // Compression only makes sense when it saves something: a clip that was already
+            // compact would come out bigger or the same, and the copy is dropped.
+            if (compress != null && out!!.length() > src!!.length() * com.cripta.app.media.CompressLevel.MIN_GAIN) {
+                val problem = str(R.string.compress_no_gain)
+                result = false to str(R.string.n_convert_discarded, problem)
+                notifyResult(str(R.string.n_compress_failed), str(R.string.n_original_untouched_sep, problem.replaceFirstChar { it.uppercase() }), state = ResultState.FAILED)
+                return
             }
             // Never import a broken transcode (a corrupt output that looked valid could lead to losing
             // the good original). Verify it thoroughly first.
@@ -1688,6 +1733,8 @@ class ConversionService : Service() {
         header: String? = null,
         /** Time left ("ancora 3 min"), shown before the [header]. */
         eta: String? = null,
+        /** Replaces the [kind]'s name next to the icon in the Hyper Island (a compression is a conversion with its own name). */
+        kindLabel: String? = null,
     ): Notification {
         val icon = R.drawable.ic_notification
         val b = NotificationCompat.Builder(this, ongoingChannel())
@@ -1733,7 +1780,7 @@ class ConversionService : Service() {
         // Its expanded text also carries the time left and the [header], which the template has
         // no place for otherwise; the time left first, as the line is cut at the end when long.
         b.addExtras(HyperFocus.extras(
-            this, "cripta_progress", title, joinParts(eta, sub, header), chipText, kind?.label ?: str(R.string.app_name),
+            this, "cripta_progress", title, joinParts(eta, sub, header), chipText, kindLabel ?: kind?.label ?: str(R.string.app_name),
             // Not started yet (no percentage): no ring or bar, which stood at 0 as if stuck.
             progress = if (indeterminate) null else pct,
             buttons = listOfNotNull(cancelPi?.let { HyperFocus.Button("cancel", str(R.string.cancel), it, icon = R.drawable.ic_action_cancel) }),
@@ -2225,6 +2272,7 @@ class ConversionService : Service() {
         private const val INTRO_CHUNK = 12
         private const val EX_SIMILAR = "similar"
         private const val EX_CONVERT_AFTER = "convert_after"
+        private const val EX_COMPRESS = "compress_choice"
         private const val MODE_DELETE_ORIG = "delete_orig"
         private const val MODE_DISMISS = "dismiss"
         private const val MODE_DOWNLOAD_URL = "download_url"
@@ -2493,11 +2541,15 @@ class ConversionService : Service() {
         }
 
         /** Queue a conversion; [after] overrides the saved "Dopo la conversione" choice for this one. */
-        fun startConvert(ctx: Context, id: String, after: com.cripta.app.data.ConvertAfter? = null): Boolean {
+        fun startConvert(
+            ctx: Context, id: String, after: com.cripta.app.data.ConvertAfter? = null,
+            compress: com.cripta.app.media.CompressChoice? = null,
+        ): Boolean {
             val i = Intent(ctx, ConversionService::class.java).apply {
                 putExtra(EX_MODE, MODE_CONVERT)
                 putExtra(EX_ID, id)
                 after?.let { putExtra(EX_CONVERT_AFTER, it.ordinal) }
+                compress?.let { putExtra(EX_COMPRESS, it.encode()) }
             }
             return startInForeground(ctx, i)
         }

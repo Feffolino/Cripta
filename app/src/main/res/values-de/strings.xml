@@ -1388,10 +1388,9 @@
     <string name="filters_and_sort">Filter und Sortierung</string>
     <string name="folder_actions">Ordneraktionen</string>
     <string name="unfavorite_one">Aus Favoriten entfernen</string>
-    <string name="convert_mp4_one">In MP4 konvertieren</string>
     <string name="convert_n">Konvertieren (%1$s)</string>
     <string name="conversion_queued">Konvertierung vorgemerkt: Läuft im Hintergrund weiter</string>
-    <string name="covers_n">Vorschaubilder (%1$s)</string>
+    <string name="covers">Vorschaubilder</string>
     <string name="analyse_intro">Intro analysieren</string>
     <string name="analyse_n">Analysieren (%1$s)</string>
     <string name="intro_analysis_started">Analyse von Intro und Abspann gestartet</string>
@@ -2172,4 +2171,24 @@
     <string name="restore_settings_failed">Einstellungen nicht wiederhergestellt: lege sie in den Einstellungen neu fest</string>
     <string name="face_candidate_n">Gesicht %1$d von %2$d</string>
     <string name="face_quality_good">gut</string>
+    <string name="compress_video">Komprimieren</string>
+    <string name="compress_q">Video komprimieren?</string>
+    <string name="compress_q_many">Videos komprimieren?</string>
+    <string name="compress_keeps_original">Das Original bleibt, bis du entscheidest</string>
+    <string name="compress_mixed">Gemischt</string>
+    <string name="compress_all">Alle</string>
+    <string name="compress_from">von %1$s</string>
+    <string name="compress_more_quality">Mehr Qualität</string>
+    <string name="compress_smaller">Kleiner</string>
+    <string name="compress_how_much">Wie stark komprimieren</string>
+    <string name="compress_light">Leicht</string>
+    <string name="compress_balanced">Ausgewogen</string>
+    <string name="compress_small">Klein</string>
+    <string name="compression_started">Komprimierung gestartet: läuft im Hintergrund weiter</string>
+    <string name="compress_no_gain">die Kopie wäre nicht kleiner</string>
+    <string name="n_compress_failed">Nicht komprimiert</string>
+    <string name="compress_estimate">≈ %1$s · −%2$d%%</string>
+    <string name="compress_estimate_none">Schon kompakt</string>
+    <string name="n_compress">Komprimierung</string>
+    <string name="kind_compress">Komprimieren</string>
 </resources>

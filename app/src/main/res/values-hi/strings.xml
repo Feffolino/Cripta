@@ -1388,10 +1388,9 @@
     <string name="filters_and_sort">फ़िल्टर और क्रम</string>
     <string name="folder_actions">फ़ोल्डर की कार्रवाइयाँ</string>
     <string name="unfavorite_one">पसंदीदा से हटाएँ</string>
-    <string name="convert_mp4_one">MP4 में बदलें</string>
     <string name="convert_n">बदलें (%1$s)</string>
     <string name="conversion_queued">रूपांतरण कतार में है: बैकग्राउंड में जारी रहेगा</string>
-    <string name="covers_n">कवर (%1$s)</string>
+    <string name="covers">कवर</string>
     <string name="analyse_intro">इंट्रो का विश्लेषण करें</string>
     <string name="analyse_n">विश्लेषण करें (%1$s)</string>
     <string name="intro_analysis_started">इंट्रो और अंत का विश्लेषण शुरू हुआ</string>
@@ -2172,4 +2171,24 @@
     <string name="restore_settings_failed">सेटिंग्स बहाल नहीं हुईं: उन्हें सेटिंग्स में फिर से सेट करें</string>
     <string name="face_candidate_n">चेहरा %1$d / %2$d</string>
     <string name="face_quality_good">अच्छा</string>
+    <string name="compress_video">संपीड़ित करें</string>
+    <string name="compress_q">वीडियो संपीड़ित करें?</string>
+    <string name="compress_q_many">ये वीडियो संपीड़ित करें?</string>
+    <string name="compress_keeps_original">मूल फ़ाइल आपके चुनने तक रहती है</string>
+    <string name="compress_mixed">मिश्रित</string>
+    <string name="compress_all">सभी</string>
+    <string name="compress_from">%1$s से</string>
+    <string name="compress_more_quality">बेहतर गुणवत्ता</string>
+    <string name="compress_smaller">छोटा आकार</string>
+    <string name="compress_how_much">कितना संपीड़ित करें</string>
+    <string name="compress_light">हल्का</string>
+    <string name="compress_balanced">संतुलित</string>
+    <string name="compress_small">छोटा</string>
+    <string name="compression_started">संपीड़न शुरू हुआ: बैकग्राउंड में जारी है</string>
+    <string name="compress_no_gain">कॉपी छोटी नहीं होती</string>
+    <string name="n_compress_failed">संपीड़ित नहीं हुआ</string>
+    <string name="compress_estimate">≈ %1$s · −%2$d%%</string>
+    <string name="compress_estimate_none">पहले से छोटा</string>
+    <string name="n_compress">संपीड़न जारी</string>
+    <string name="kind_compress">संपीड़न</string>
 </resources>

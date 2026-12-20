@@ -223,8 +223,10 @@ fun VaultScreen(
     val filterLocalOnly by vm.filterLocalOnly.collectAsStateWithLifecycle()
     val convertStatus by vm.convertStatus.collectAsStateWithLifecycle()
     val convertSettings by vm.convertSettings.collectAsStateWithLifecycle()
+    val compressLast by vm.compressLast.collectAsStateWithLifecycle()
     /** Ids waiting for the first-conversion choice dialog. */
     var convertAsk by remember { mutableStateOf<List<String>?>(null) }
+    var compressAsk by remember { mutableStateOf<List<String>?>(null) }
     val horizontalSign = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1f else 1f
     val ctx = LocalContext.current
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -1333,7 +1335,7 @@ fun VaultScreen(
                 add(SelAction(CriptaIcons.DriveFileMove, str(R.string.move)) { showMove = true })
                 add(SelAction(CriptaIcons.Delete, str(R.string.delete), destructive = true) { confirmMultiDelete = true })
                 add(SelAction(CriptaIcons.Download, str(R.string.export)) { downloadAsk = selection.toList() })
-                if (convertible > 0) add(SelAction(CriptaIcons.Autorenew, if (convertible == 1) str(R.string.convert_mp4_one) else str(R.string.convert_n, convertible)) {
+                if (convertible > 0) add(SelAction(CriptaIcons.Autorenew, if (convertible == 1) str(R.string.convert) else str(R.string.convert_n, convertible)) {
                     // Re-read at tap time: both states may have moved on since this bar was built.
                     val ids = (convertibleIds intersect selection).toList()
                     if (ids.isNotEmpty()) {
@@ -1346,7 +1348,12 @@ fun VaultScreen(
                         selection = emptySet()
                     }
                 })
-                if (videoCount > 0) add(SelAction(CriptaIcons.Image, if (videoCount == 1) str(R.string.cover) else str(R.string.covers_n, videoCount)) {
+                // Re-encode smaller, at a level chosen in the dialog; the original is kept until asked.
+                if (videoCount > 0) add(SelAction(CriptaIcons.SdStorage, str(R.string.compress_video)) {
+                    compressAsk = files.filter { it.file.id in selection && VaultRepository.isVideo(it.file.mimeType) }.map { it.file.id }
+                    selection = emptySet()
+                })
+                if (videoCount > 0) add(SelAction(CriptaIcons.Image, if (videoCount == 1) str(R.string.cover) else str(R.string.covers)) {
                     showRegenCover = true
                 })
                 // Intro and outro of the selected videos now, again even if analysed before.
@@ -1700,6 +1707,29 @@ fun VaultScreen(
         )
     }
 
+    compressAsk?.let { ids ->
+        // Length and pixels are known once the video was probed; the others have no estimate.
+        val videos = remember(ids, files) {
+            files.map { it.file }.filter { it.id in ids }.map {
+                val w = it.width; val h = it.height; val d = it.durationMs
+                com.cripta.app.ui.components.CompressVideo(it,
+                    if (w != null && h != null && d != null && d > 0) com.cripta.app.media.CompressLevel.Item(w, h, d, it.sizeBytes) else null)
+            }
+        }
+        val (lastChoice, lastPercent) = compressLast
+        com.cripta.app.ui.components.CompressDialog(
+            videos = videos,
+            thumb = vm::thumb,
+            initial = lastChoice,
+            initialPercent = lastPercent,
+            onConfirm = { choices, forAll, percent ->
+                compressAsk = null
+                vm.compress(choices, forAll, percent)
+                notify(str(R.string.compression_started))
+            },
+            onDismiss = { compressAsk = null },
+        )
+    }
     convertAsk?.let { ids ->
         com.cripta.app.ui.components.ConvertChoiceDialog(
             count = ids.size,

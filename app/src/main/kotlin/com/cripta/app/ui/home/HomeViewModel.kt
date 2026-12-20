@@ -173,7 +173,8 @@ class HomeViewModel @Inject constructor(
                         if (id.isBlank() || id in converting) continue
                         if (repo.fileById(id) == null) { repo.deletePendingJob(job.id); continue }
                         val after = com.cripta.app.data.ConvertAfter.entries.getOrNull(o.optInt("after", -1))
-                        if (!com.cripta.app.work.ConversionService.startConvert(appContext, id, after)) complete = false
+                        val compress = com.cripta.app.media.CompressChoice.decode(o.opt("compress")?.toString())
+                        if (!com.cripta.app.work.ConversionService.startConvert(appContext, id, after, compress)) complete = false
                     }
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {

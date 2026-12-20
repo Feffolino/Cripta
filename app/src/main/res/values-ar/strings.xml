@@ -1616,10 +1616,9 @@
     <string name="filters_and_sort">المرشحات والترتيب</string>
     <string name="folder_actions">إجراءات المجلد</string>
     <string name="unfavorite_one">إزالة المفضلة</string>
-    <string name="convert_mp4_one">تحويل إلى MP4</string>
     <string name="convert_n">تحويل (%1$s)</string>
     <string name="conversion_queued">التحويل في قائمة الانتظار: يستمر في الخلفية</string>
-    <string name="covers_n">الأغلفة (%1$s)</string>
+    <string name="covers">الأغلفة</string>
     <string name="analyse_intro">تحليل المقدمة</string>
     <string name="analyse_n">تحليل (%1$s)</string>
     <string name="intro_analysis_started">بدأ تحليل المقدمة والنهاية</string>
@@ -2480,4 +2479,24 @@
     <string name="restore_settings_failed">لم تُستعد الإعدادات: اضبطها مجددًا من الإعدادات</string>
     <string name="face_candidate_n">الوجه %1$d من %2$d</string>
     <string name="face_quality_good">جيد</string>
+    <string name="compress_video">ضغط</string>
+    <string name="compress_q">ضغط الفيديو؟</string>
+    <string name="compress_q_many">ضغط مقاطع الفيديو؟</string>
+    <string name="compress_keeps_original">يبقى الأصل حتى تختار</string>
+    <string name="compress_mixed">مختلط</string>
+    <string name="compress_all">الكل</string>
+    <string name="compress_from">من %1$s</string>
+    <string name="compress_more_quality">جودة أعلى</string>
+    <string name="compress_smaller">حجم أصغر</string>
+    <string name="compress_how_much">مقدار الضغط</string>
+    <string name="compress_light">خفيف</string>
+    <string name="compress_balanced">متوازن</string>
+    <string name="compress_small">صغير</string>
+    <string name="compression_started">بدأ الضغط: يستمر في الخلفية</string>
+    <string name="compress_no_gain">النسخة لن تكون أصغر</string>
+    <string name="n_compress_failed">لم يُضغط</string>
+    <string name="compress_estimate">≈ %1$s · −%2$d%%</string>
+    <string name="compress_estimate_none">مضغوط أصلاً</string>
+    <string name="n_compress">ضغط الفيديو</string>
+    <string name="kind_compress">ضغط</string>
 </resources>

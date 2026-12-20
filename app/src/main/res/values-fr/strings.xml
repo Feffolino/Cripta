@@ -1445,10 +1445,9 @@
     <string name="filters_and_sort">Filtres et tri</string>
     <string name="folder_actions">Actions du dossier</string>
     <string name="unfavorite_one">Retirer des favoris</string>
-    <string name="convert_mp4_one">Convertir en MP4</string>
     <string name="convert_n">Convertir (%1$s)</string>
     <string name="conversion_queued">Conversion en attente : elle se poursuit en arrière-plan</string>
-    <string name="covers_n">Vignettes (%1$s)</string>
+    <string name="covers">Vignettes</string>
     <string name="analyse_intro">Analyser l’intro</string>
     <string name="analyse_n">Analyser (%1$s)</string>
     <string name="intro_analysis_started">Analyse des intros et fins lancée</string>
@@ -2249,4 +2248,24 @@
     <string name="restore_settings_failed">Réglages non restaurés : configurez-les à nouveau dans Réglages</string>
     <string name="face_candidate_n">Visage %1$d sur %2$d</string>
     <string name="face_quality_good">bon</string>
+    <string name="compress_video">Compresser</string>
+    <string name="compress_q">Compresser la vidéo ?</string>
+    <string name="compress_q_many">Compresser les vidéos ?</string>
+    <string name="compress_keeps_original">L’original reste jusqu’à votre choix</string>
+    <string name="compress_mixed">Mixte</string>
+    <string name="compress_all">Toutes</string>
+    <string name="compress_from">de %1$s</string>
+    <string name="compress_more_quality">Plus de qualité</string>
+    <string name="compress_smaller">Plus petite</string>
+    <string name="compress_how_much">Niveau de compression</string>
+    <string name="compress_light">Légère</string>
+    <string name="compress_balanced">Équilibrée</string>
+    <string name="compress_small">Petite</string>
+    <string name="compression_started">Compression lancée : elle se poursuit en arrière-plan</string>
+    <string name="compress_no_gain">la copie ne serait pas plus petite</string>
+    <string name="n_compress_failed">Non compressée</string>
+    <string name="compress_estimate">≈ %1$s · −%2$d%%</string>
+    <string name="compress_estimate_none">Déjà compact</string>
+    <string name="n_compress">Compression</string>
+    <string name="kind_compress">Compresser</string>
 </resources>

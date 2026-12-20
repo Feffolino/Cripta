@@ -1331,10 +1331,9 @@
     <string name="filters_and_sort">筛选与排序</string>
     <string name="folder_actions">文件夹操作</string>
     <string name="unfavorite_one">取消收藏</string>
-    <string name="convert_mp4_one">转换 MP4</string>
     <string name="convert_n">转换（%1$s）</string>
     <string name="conversion_queued">转换已加入队列，将在后台继续</string>
-    <string name="covers_n">封面（%1$s）</string>
+    <string name="covers">封面</string>
     <string name="analyse_intro">分析片头</string>
     <string name="analyse_n">分析（%1$s）</string>
     <string name="intro_analysis_started">已开始分析片头和片尾</string>
@@ -2095,4 +2094,24 @@
     <string name="restore_settings_failed">设置未恢复：请在设置中重新设置</string>
     <string name="face_candidate_n">第 %1$d 张脸，共 %2$d 张</string>
     <string name="face_quality_good">良好</string>
+    <string name="compress_video">压缩</string>
+    <string name="compress_q">压缩视频？</string>
+    <string name="compress_q_many">压缩这些视频？</string>
+    <string name="compress_keeps_original">原视频保留，直到你选择处理方式</string>
+    <string name="compress_mixed">混合</string>
+    <string name="compress_all">全部</string>
+    <string name="compress_from">原 %1$s</string>
+    <string name="compress_more_quality">画质优先</string>
+    <string name="compress_smaller">体积优先</string>
+    <string name="compress_how_much">压缩程度</string>
+    <string name="compress_light">轻度</string>
+    <string name="compress_balanced">均衡</string>
+    <string name="compress_small">小体积</string>
+    <string name="compression_started">压缩已开始：将在后台继续</string>
+    <string name="compress_no_gain">副本不会更小</string>
+    <string name="n_compress_failed">未压缩</string>
+    <string name="compress_estimate">≈ %1$s · −%2$d%%</string>
+    <string name="compress_estimate_none">已很小</string>
+    <string name="n_compress">正在压缩</string>
+    <string name="kind_compress">压缩</string>
 </resources>

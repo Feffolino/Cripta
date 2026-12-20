@@ -1331,10 +1331,9 @@
     <string name="filters_and_sort">필터 및 정렬</string>
     <string name="folder_actions">폴더 작업</string>
     <string name="unfavorite_one">즐겨찾기 해제</string>
-    <string name="convert_mp4_one">MP4 변환</string>
     <string name="convert_n">변환(%1$s)</string>
     <string name="conversion_queued">변환을 대기열에 추가했습니다. 백그라운드에서 계속됩니다</string>
-    <string name="covers_n">표지(%1$s)</string>
+    <string name="covers">표지</string>
     <string name="analyse_intro">오프닝 분석</string>
     <string name="analyse_n">분석(%1$s)</string>
     <string name="intro_analysis_started">오프닝 및 엔딩 분석 시작</string>
@@ -2095,4 +2094,24 @@
     <string name="restore_settings_failed">설정이 복원되지 않았습니다. 설정에서 다시 지정하세요</string>
     <string name="face_candidate_n">얼굴 %1$d/%2$d</string>
     <string name="face_quality_good">좋음</string>
+    <string name="compress_video">압축</string>
+    <string name="compress_q">동영상을 압축할까요?</string>
+    <string name="compress_q_many">선택한 동영상을 압축할까요?</string>
+    <string name="compress_keeps_original">원본은 선택할 때까지 유지됩니다</string>
+    <string name="compress_mixed">혼합</string>
+    <string name="compress_all">전체</string>
+    <string name="compress_from">원본 %1$s</string>
+    <string name="compress_more_quality">화질 우선</string>
+    <string name="compress_smaller">용량 우선</string>
+    <string name="compress_how_much">압축 정도</string>
+    <string name="compress_light">가볍게</string>
+    <string name="compress_balanced">균형</string>
+    <string name="compress_small">작게</string>
+    <string name="compression_started">압축을 시작했습니다. 백그라운드에서 계속됩니다</string>
+    <string name="compress_no_gain">사본이 더 작아지지 않음</string>
+    <string name="n_compress_failed">압축 안 됨</string>
+    <string name="compress_estimate">≈ %1$s · −%2$d%%</string>
+    <string name="compress_estimate_none">이미 작음</string>
+    <string name="n_compress">압축 중</string>
+    <string name="kind_compress">압축</string>
 </resources>
