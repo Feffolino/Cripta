@@ -679,6 +679,18 @@ fun SettingsScreen(
                             )
                         }
                     },
+                    // How much each level of "Comprimi" reduces a video: the dialog's slider marks them.
+                    sec(str(R.string.sec_video_compression)) {
+                        Section(str(R.string.sec_video_compression), str(R.string.video_compression_hint)) {
+                            com.cripta.app.ui.components.CompressLevelsEditor(s.compressLevels) { vm.setCompressLevels(it) }
+                            if (s.compressLevels != com.cripta.app.media.CompressLevels.DEFAULT) {
+                                TextButton(onClick = { vm.setCompressLevels(com.cripta.app.media.CompressLevels.DEFAULT) },
+                                    modifier = Modifier.offset(x = (-12).dp)) {
+                                    com.cripta.app.ui.components.ButtonText(str(R.string.restore))
+                                }
+                            }
+                        }
+                    },
                     // The page search of Download ("Cerca il video nella pagina"): how long the sites'
                     // cookies, cache and sign-ins stay, so a site needs no new sign-in every time.
                     sec(str(R.string.sec_browser_data)) {

@@ -2104,6 +2104,11 @@
     <string name="compress_more_quality">화질 우선</string>
     <string name="compress_smaller">용량 우선</string>
     <string name="compress_how_much">압축 정도</string>
+    <string name="sec_video_compression">동영상 압축</string>
+    <string name="video_compression_hint">압축의 각 단계가 줄이는 정도.</string>
+    <string name="compress_level_less">%1$s: 덜 줄이기</string>
+    <string name="compress_level_more">%1$s: 더 줄이기</string>
+    <string name="si_video_compression_kw">압축 동영상 단계 가볍게 균형 작게 퍼센트 크기</string>
     <string name="compress_light">가볍게</string>
     <string name="compress_balanced">균형</string>
     <string name="compress_small">작게</string>

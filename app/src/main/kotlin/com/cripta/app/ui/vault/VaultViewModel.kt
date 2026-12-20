@@ -522,19 +522,19 @@ class VaultViewModel @Inject constructor(
         onResult(runCatching { intro.compare(idA, idB) }.getOrElse { str(R.string.compare_failed) })
     }
 
-    /** The compression dialog's starting point: the last choice for all videos and the last custom size. */
-    val compressLast: StateFlow<Pair<com.cripta.app.media.CompressChoice?, Int>> =
-        settings.settings.map { com.cripta.app.media.CompressChoice.decode(it.compressChoice) to it.compressPercent }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null to 35)
+    /** The compression dialog's starting point: the last choice for all videos, and the levels it marks. */
+    val compressLast: StateFlow<Pair<com.cripta.app.media.CompressChoice?, com.cripta.app.media.CompressLevels>> =
+        settings.settings.map { com.cripta.app.media.CompressChoice.decode(it.compressChoice) to it.compressLevels }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null to com.cripta.app.media.CompressLevels.DEFAULT)
 
     /**
      * "Comprimi" on a selection: queue each video in [choices] for a smaller re-encode at its own
      * choice (one at a time, with the conversions). Each copy is checked and dropped if it is not
      * clearly smaller; the original stays until the user answers at the end. [remember] (the choice
-     * for all) and [percent] (the last custom size) are what the dialog offers next time.
+     * for all) is what the dialog offers next time.
      */
-    fun compress(choices: Map<String, com.cripta.app.media.CompressChoice>, remember: com.cripta.app.media.CompressChoice, percent: Int) {
-        safeScope.launch { settings.setCompressChoice(remember.encode(), percent) }
+    fun compress(choices: Map<String, com.cripta.app.media.CompressChoice>, remember: com.cripta.app.media.CompressChoice) {
+        safeScope.launch { settings.setCompressChoice(remember.encode()) }
         files.value.map { it.file }
             .filter { it.id in choices && VaultRepository.isVideo(it.mimeType) }
             .forEach { com.cripta.app.work.ConversionService.startConvert(appContext, it.id, compress = choices.getValue(it.id)) }

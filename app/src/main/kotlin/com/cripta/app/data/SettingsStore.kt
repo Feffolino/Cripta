@@ -203,8 +203,8 @@ data class Settings(
     val convertAfterChosen: Boolean = false,
     /** The last compression choice ([com.cripta.app.media.CompressChoice.encode]), offered first next time; null: never compressed. */
     val compressChoice: String? = null,
-    /** The last "Su misura" size, as a share of the original, so the slider starts where it was left. */
-    val compressPercent: Int = 35,
+    /** How much each level of "Comprimi" reduces a video (Settings › Import e conversione). */
+    val compressLevels: com.cripta.app.media.CompressLevels = com.cripta.app.media.CompressLevels.DEFAULT,
     /** How long the page search keeps the sites' cookies, cache and storage. */
     val browserKeep: BrowserKeep = BrowserKeep.APP,
 )
@@ -256,7 +256,9 @@ class SettingsStore @Inject constructor(
     private val convertAfterKey = intPreferencesKey("convert_after")
     private val convertAfterChosenKey = booleanPreferencesKey("convert_after_chosen")
     private val compressChoiceKey = stringPreferencesKey("compress_choice")
-    private val compressPercentKey = intPreferencesKey("compress_percent")
+    private val compressLightKey = intPreferencesKey("compress_light")
+    private val compressBalancedKey = intPreferencesKey("compress_balanced")
+    private val compressSmallKey = intPreferencesKey("compress_small")
     private val browserKeepKey = intPreferencesKey("browser_keep")
     private val seekStepKey = intPreferencesKey("seek_step_sec")
     private val gestureKey = booleanPreferencesKey("gesture_controls")
@@ -376,7 +378,7 @@ class SettingsStore @Inject constructor(
             convertAfter = ConvertAfter.entries.getOrElse(p[convertAfterKey] ?: 0) { ConvertAfter.REPLACE },
             convertAfterChosen = p[convertAfterChosenKey] ?: false,
             compressChoice = p[compressChoiceKey],
-            compressPercent = p[compressPercentKey] ?: 35,
+            compressLevels = com.cripta.app.media.CompressLevels.of(p[compressLightKey], p[compressBalancedKey], p[compressSmallKey]),
             browserKeep = BrowserKeep.entries.getOrElse(p[browserKeepKey] ?: BrowserKeep.APP.ordinal) { BrowserKeep.APP },
             downloadDefaults = DownloadDefaults(
                 folderId = p[dlFolderKey]?.takeIf { it >= 0 },
@@ -540,8 +542,9 @@ class SettingsStore @Inject constructor(
     suspend fun setRecentTagsCount(v: Int) { context.dataStore.edit { it[recentTagsCountKey] = v.coerceIn(1, 20) } }
     suspend fun setViewerQuickTags(v: Boolean) { context.dataStore.edit { it[quickTagsKey] = v } }
     suspend fun setConvertAfter(v: ConvertAfter) { context.dataStore.edit { it[convertAfterKey] = v.ordinal; it[convertAfterChosenKey] = true } }
-    suspend fun setCompressChoice(choice: String, percent: Int) {
-        context.dataStore.edit { it[compressChoiceKey] = choice; it[compressPercentKey] = percent }
+    suspend fun setCompressChoice(choice: String) { context.dataStore.edit { it[compressChoiceKey] = choice } }
+    suspend fun setCompressLevels(v: com.cripta.app.media.CompressLevels) {
+        context.dataStore.edit { it[compressLightKey] = v.light; it[compressBalancedKey] = v.balanced; it[compressSmallKey] = v.small }
     }
     suspend fun setBrowserKeep(v: BrowserKeep) { context.dataStore.edit { it[browserKeepKey] = v.ordinal } }
     suspend fun setResumePlayback(v: Boolean) { context.dataStore.edit { it[resumeKey] = v } }
@@ -633,7 +636,7 @@ class SettingsStore @Inject constructor(
                 swipeCloseKey, splitDetailsKey, holdSpeedOnKey, holdSpeedKey, controlsTimeoutKey)
             "ANALISI" -> listOf(introAnalyzeKey, introQuickKey, introAutoKey, outroAutoKey, facesAnalyzeKey, faceMomentsKey, peopleHomeKey, facesModeKey)
             "SICUREZZA" -> listOf(autoLock, allowShotsKey)
-            "IMPORT" -> listOf(delPolicy, convertAfterKey, convertAfterChosenKey, compressChoiceKey, compressPercentKey, browserKeepKey)
+            "IMPORT" -> listOf(delPolicy, convertAfterKey, convertAfterChosenKey, compressChoiceKey, compressLightKey, compressBalancedKey, compressSmallKey, browserKeepKey)
             else -> emptyList()
         }
         if (keys.isNotEmpty()) context.dataStore.edit { p -> keys.forEach { p.remove(it) } }

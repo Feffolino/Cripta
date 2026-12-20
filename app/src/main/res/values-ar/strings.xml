@@ -2489,6 +2489,11 @@
     <string name="compress_more_quality">جودة أعلى</string>
     <string name="compress_smaller">حجم أصغر</string>
     <string name="compress_how_much">مقدار الضغط</string>
+    <string name="sec_video_compression">ضغط الفيديو</string>
+    <string name="video_compression_hint">مقدار التصغير لكل مستوى من الضغط.</string>
+    <string name="compress_level_less">%1$s: تصغير أقل</string>
+    <string name="compress_level_more">%1$s: تصغير أكثر</string>
+    <string name="si_video_compression_kw">ضغط فيديو مستويات خفيف متوازن صغير نسبة حجم</string>
     <string name="compress_light">خفيف</string>
     <string name="compress_balanced">متوازن</string>
     <string name="compress_small">صغير</string>

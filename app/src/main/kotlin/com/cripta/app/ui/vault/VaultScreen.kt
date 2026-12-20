@@ -1716,15 +1716,15 @@ fun VaultScreen(
                     if (w != null && h != null && d != null && d > 0) com.cripta.app.media.CompressLevel.Item(w, h, d, it.sizeBytes) else null)
             }
         }
-        val (lastChoice, lastPercent) = compressLast
+        val (lastChoice, levels) = compressLast
         com.cripta.app.ui.components.CompressDialog(
             videos = videos,
             thumb = vm::thumb,
             initial = lastChoice,
-            initialPercent = lastPercent,
-            onConfirm = { choices, forAll, percent ->
+            levels = levels,
+            onConfirm = { choices, forAll ->
                 compressAsk = null
-                vm.compress(choices, forAll, percent)
+                vm.compress(choices, forAll)
                 notify(str(R.string.compression_started))
             },
             onDismiss = { compressAsk = null },

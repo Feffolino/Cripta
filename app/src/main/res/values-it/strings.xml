@@ -2258,6 +2258,11 @@
     <string name="compress_more_quality">Più qualità</string>
     <string name="compress_smaller">Più piccola</string>
     <string name="compress_how_much">Quanto comprimere</string>
+    <string name="sec_video_compression">Compressione video</string>
+    <string name="video_compression_hint">Quanto riduce ogni livello di Comprimi.</string>
+    <string name="compress_level_less">%1$s: riduci meno</string>
+    <string name="compress_level_more">%1$s: riduci di più</string>
+    <string name="si_video_compression_kw">comprimi compressione video livelli leggera bilanciata piccola percentuale dimensione</string>
     <string name="compress_light">Leggera</string>
     <string name="compress_balanced">Bilanciata</string>
     <string name="compress_small">Piccola</string>

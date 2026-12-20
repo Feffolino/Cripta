@@ -2335,6 +2335,11 @@
     <string name="compress_more_quality">Выше качество</string>
     <string name="compress_smaller">Меньше размер</string>
     <string name="compress_how_much">Степень сжатия</string>
+    <string name="sec_video_compression">Сжатие видео</string>
+    <string name="video_compression_hint">Насколько уменьшает каждый уровень сжатия.</string>
+    <string name="compress_level_less">%1$s: уменьшать меньше</string>
+    <string name="compress_level_more">%1$s: уменьшать сильнее</string>
+    <string name="si_video_compression_kw">сжать сжатие видео уровни лёгкое среднее малое процент размер</string>
     <string name="compress_light">Лёгкое</string>
     <string name="compress_balanced">Баланс</string>
     <string name="compress_small">Малое</string>

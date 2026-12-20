@@ -2104,6 +2104,11 @@
     <string name="compress_more_quality">画質優先</string>
     <string name="compress_smaller">サイズ優先</string>
     <string name="compress_how_much">圧縮の強さ</string>
+    <string name="sec_video_compression">動画の圧縮</string>
+    <string name="video_compression_hint">圧縮の各レベルでどれだけ小さくするか。</string>
+    <string name="compress_level_less">%1$s：縮小を弱く</string>
+    <string name="compress_level_more">%1$s：縮小を強く</string>
+    <string name="si_video_compression_kw">圧縮 動画 レベル 軽め バランス 小さめ パーセント サイズ</string>
     <string name="compress_light">軽め</string>
     <string name="compress_balanced">標準</string>
     <string name="compress_small">小さめ</string>

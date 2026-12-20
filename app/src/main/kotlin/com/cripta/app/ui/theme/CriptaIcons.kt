@@ -97,6 +97,7 @@ object CriptaIcons {
     val PlayCircle: ImageVector by lazy { load(R.drawable.tabler_circle_caret_right) }
     val PushPin: ImageVector by lazy { load(R.drawable.tabler_pin) }
     val Refresh: ImageVector by lazy { load(R.drawable.tabler_refresh) }
+    val Remove: ImageVector by lazy { load(R.drawable.tabler_minus) }
     val RemoveCircleOutline: ImageVector by lazy { load(R.drawable.tabler_circle_minus) }
     val Repeat: ImageVector by lazy { load(R.drawable.tabler_repeat) }
     val RestoreFromTrash: ImageVector by lazy { load(R.drawable.tabler_restore) }

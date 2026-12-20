@@ -2181,6 +2181,11 @@
     <string name="compress_more_quality">More quality</string>
     <string name="compress_smaller">Smaller</string>
     <string name="compress_how_much">How much to compress</string>
+    <string name="sec_video_compression">Video compression</string>
+    <string name="video_compression_hint">How much each level of Compress reduces.</string>
+    <string name="compress_level_less">%1$s: reduce less</string>
+    <string name="compress_level_more">%1$s: reduce more</string>
+    <string name="si_video_compression_kw">compress compression video levels light balanced small percent size</string>
     <string name="compress_light">Light</string>
     <string name="compress_balanced">Balanced</string>
     <string name="compress_small">Small</string>

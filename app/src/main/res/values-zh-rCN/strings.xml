@@ -2104,6 +2104,11 @@
     <string name="compress_more_quality">画质优先</string>
     <string name="compress_smaller">体积优先</string>
     <string name="compress_how_much">压缩程度</string>
+    <string name="sec_video_compression">视频压缩</string>
+    <string name="video_compression_hint">压缩的每个级别缩小多少。</string>
+    <string name="compress_level_less">%1$s：少缩小一些</string>
+    <string name="compress_level_more">%1$s：多缩小一些</string>
+    <string name="si_video_compression_kw">压缩 视频 级别 轻度 均衡 小体积 百分比 大小</string>
     <string name="compress_light">轻度</string>
     <string name="compress_balanced">均衡</string>
     <string name="compress_small">小体积</string>

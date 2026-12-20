@@ -2181,6 +2181,11 @@
     <string name="compress_more_quality">बेहतर गुणवत्ता</string>
     <string name="compress_smaller">छोटा आकार</string>
     <string name="compress_how_much">कितना संपीड़ित करें</string>
+    <string name="sec_video_compression">वीडियो संपीड़न</string>
+    <string name="video_compression_hint">संपीड़ित करें का हर स्तर कितना घटाता है।</string>
+    <string name="compress_level_less">%1$s: कम घटाएं</string>
+    <string name="compress_level_more">%1$s: ज़्यादा घटाएं</string>
+    <string name="si_video_compression_kw">संपीड़ित संपीड़न वीडियो स्तर हल्का संतुलित छोटा प्रतिशत आकार</string>
     <string name="compress_light">हल्का</string>
     <string name="compress_balanced">संतुलित</string>
     <string name="compress_small">छोटा</string>

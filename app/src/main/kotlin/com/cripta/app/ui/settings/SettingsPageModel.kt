@@ -130,6 +130,7 @@ internal val SEARCH_INDEX: List<SearchEntry> get() = listOf(
     SearchEntry(str(R.string.si_34), str(R.string.si_34_kw), SettingsPage.SICUREZZA, str(R.string.sec_privacy)),
     SearchEntry(str(R.string.si_35), str(R.string.si_35_kw), SettingsPage.IMPORT, str(R.string.sec_original_after_import)),
     SearchEntry(str(R.string.si_36), str(R.string.si_36_kw), SettingsPage.IMPORT, str(R.string.sec_mp4_conversion)),
+    SearchEntry(str(R.string.sec_video_compression), str(R.string.si_video_compression_kw), SettingsPage.IMPORT, str(R.string.sec_video_compression)),
     SearchEntry(str(R.string.si_37), str(R.string.si_37_kw), SettingsPage.BACKUP, str(R.string.sec_encrypted_backup)),
     SearchEntry(str(R.string.si_38), str(R.string.si_38_kw), SettingsPage.BACKUP, str(R.string.sec_what_to_include)),
     SearchEntry(str(R.string.si_39), str(R.string.si_39_kw), SettingsPage.SPAZIO, str(R.string.sec_duplicate_files)),
