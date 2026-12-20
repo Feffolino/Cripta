@@ -36,6 +36,18 @@ class CompressLevelsTest {
         assertEquals(40, (CompressLevels.choice(60) as CompressChoice.Custom).keepPercent)
     }
 
+    @Test fun `every reduction the slider can give reaches the service intact and plans an encode`() {
+        val item = CompressLevel.Item(1920, 1080, 600_000, 160_000_000)
+        for (r in CompressLevels.MIN..CompressLevels.MAX) {
+            val choice = CompressLevels.choice(r)
+            // The dialog's choice goes to ConversionService as an intent extra.
+            assertEquals(choice, CompressChoice.decode(choice.encode()))
+            val plan = choice.plan(item, hevc = true)
+            assertTrue(plan.videoBitrate > 0)
+            assertTrue(plan.shortSide == null || plan.shortSide!! < 1080)
+        }
+    }
+
     @Test fun `labels far apart stay centred on their points`() {
         val starts = CompressLevels.placeLabels(listOf(50f, 150f, 250f), listOf(40, 40, 40), 300, 4)
         assertEquals(listOf(30, 130, 230), starts)
