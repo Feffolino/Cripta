@@ -104,7 +104,16 @@ fun ViewerScreen(
 
     // Immersive: let media use the status- and navigation-bar areas; restore bars on exit.
     val view = LocalView.current
+    // The menus' own orientation, from before a video turned the screen. Saved: the note editor
+    // takes this screen's place and it comes back.
+    val menusLandscape = androidx.compose.runtime.saveable.rememberSaveable {
+        view.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    }
+    val menuOrientation = remember(view) {
+        (view.context as? android.app.Activity)?.let { MenuOrientation(it, menusLandscape) }
+    }
     DisposableEffect(Unit) {
+        menuOrientation?.enable()
         val window = (view.context as? android.app.Activity)?.window
         val controller = window?.let { androidx.core.view.WindowInsetsControllerCompat(it, view) }
         controller?.let {
@@ -118,8 +127,8 @@ fun ViewerScreen(
                 act.window.attributes = act.window.attributes.apply {
                     screenBrightness = android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
                 }
-                act.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
             }
+            menuOrientation?.close()
         }
     }
 
@@ -443,7 +452,7 @@ fun ViewerScreen(
         // Photos, notes and PDFs don't follow a video's forced orientation (unless the user locked it).
         LaunchedEffect(currentFile?.id, onVideo) {
             if (currentFile != null && !onVideo && !vm.rotationLocked.value) {
-                (ctx as? android.app.Activity)?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                menuOrientation?.restore()
             }
         }
         val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==

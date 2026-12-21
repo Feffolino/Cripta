@@ -179,6 +179,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // An orientation asked for outlives a recreation, what would have handed it back does not.
+        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         // Block screenshots and hide content in the recents switcher.
         window.setFlags(
             WindowManager.LayoutParams.FLAG_SECURE,
