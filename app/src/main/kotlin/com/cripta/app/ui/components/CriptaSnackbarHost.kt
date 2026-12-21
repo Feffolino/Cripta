@@ -12,13 +12,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDefaults
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.cripta.app.R
 import com.cripta.app.str
@@ -35,10 +37,10 @@ import com.cripta.app.ui.theme.RadiusMd
  * it: measured outside, the clearance alone counted and the buttons were always lifted by it.
  */
 @Composable
-fun CriptaSnackbarHost(state: SnackbarHostState, modifier: Modifier = Modifier, onHeight: (Int) -> Unit = {}) {
+fun CriptaSnackbarHost(notices: Notices, modifier: Modifier = Modifier, onHeight: (Int) -> Unit = {}) {
     val bar = LocalFloatingBar.current
     SnackbarHost(
-        state,
+        notices.host,
         modifier.widthIn(max = 560.dp).padding(horizontal = 4.dp).padding(bottom = bar.top + 4.dp).onSizeChanged { onHeight(it.height) },
     ) { data -> CriptaSnackbar(data) }
 }
@@ -65,7 +67,8 @@ private fun CriptaSnackbar(data: SnackbarData) {
         ) {
             Text(
                 v.message, style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f).padding(vertical = 14.dp),
+                // A sum changes the text of the notice on screen: TalkBack reads the new one.
+                modifier = Modifier.weight(1f).padding(vertical = 14.dp).semantics { liveRegion = LiveRegionMode.Polite },
             )
             v.actionLabel?.let { label ->
                 TextButton(onClick = { data.performAction() }) { ButtonText(label, color = SnackbarDefaults.actionColor) }

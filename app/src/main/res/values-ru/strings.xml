@@ -1486,6 +1486,54 @@
         <item quantity="many">Из избранного удалено %1$s элементов</item>
         <item quantity="other">Из избранного удалено %1$s элемента</item>
     </plurals>
+    <plurals name="renamed_n">
+        <item quantity="one">Переименован %1$s файл</item>
+        <item quantity="few">Переименовано %1$s файла</item>
+        <item quantity="many">Переименовано %1$s файлов</item>
+        <item quantity="other">Переименовано %1$s файла</item>
+    </plurals>
+    <plurals name="folders_renamed_n">
+        <item quantity="one">Переименована %1$s папка</item>
+        <item quantity="few">Переименовано %1$s папки</item>
+        <item quantity="many">Переименовано %1$s папок</item>
+        <item quantity="other">Переименовано %1$s папки</item>
+    </plurals>
+    <plurals name="folders_unfavorited_n">
+        <item quantity="one">Из избранного удалена %1$s папка</item>
+        <item quantity="few">Из избранного удалено %1$s папки</item>
+        <item quantity="many">Из избранного удалено %1$s папок</item>
+        <item quantity="other">Из избранного удалено %1$s папки</item>
+    </plurals>
+    <plurals name="tags_updated_n">
+        <item quantity="one">Метки обновлены у %1$s элемента</item>
+        <item quantity="few">Метки обновлены у %1$s элементов</item>
+        <item quantity="many">Метки обновлены у %1$s элементов</item>
+        <item quantity="other">Метки обновлены у %1$s элемента</item>
+    </plurals>
+    <plurals name="people_deleted_n">
+        <item quantity="one">Удалён %1$s человек</item>
+        <item quantity="few">Удалено %1$s человека</item>
+        <item quantity="many">Удалено %1$s человек</item>
+        <item quantity="other">Удалено %1$s человека</item>
+    </plurals>
+    <plurals name="faces_confirmed_n">
+        <item quantity="one">Подтверждено %1$s лицо</item>
+        <item quantity="few">Подтверждено %1$s лица</item>
+        <item quantity="many">Подтверждено %1$s лиц</item>
+        <item quantity="other">Подтверждено %1$s лица</item>
+    </plurals>
+    <plurals name="faces_rejected_n">
+        <item quantity="one">Отклонено %1$s лицо</item>
+        <item quantity="few">Отклонено %1$s лица</item>
+        <item quantity="many">Отклонено %1$s лиц</item>
+        <item quantity="other">Отклонено %1$s лица</item>
+    </plurals>
+    <plurals name="groups_split_n">
+        <item quantity="one">Разделена %1$s группа</item>
+        <item quantity="few">Разделено %1$s группы</item>
+        <item quantity="many">Разделено %1$s групп</item>
+        <item quantity="other">Разделено %1$s группы</item>
+    </plurals>
     <string name="export_of_started">Экспорт %1$s начат и продолжится в фоне</string>
     <string name="up">Вверх</string>
     <string name="deselect_all">Снять весь выбор</string>

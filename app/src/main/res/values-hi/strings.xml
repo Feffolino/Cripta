@@ -1372,6 +1372,38 @@
         <item quantity="one">%1$s आइटम पसंदीदा से हटाया गया</item>
         <item quantity="other">%1$s आइटम पसंदीदा से हटाए गए</item>
     </plurals>
+    <plurals name="renamed_n">
+        <item quantity="one">%1$s फ़ाइल का नाम बदला गया</item>
+        <item quantity="other">%1$s फ़ाइलों के नाम बदले गए</item>
+    </plurals>
+    <plurals name="folders_renamed_n">
+        <item quantity="one">%1$s फ़ोल्डर का नाम बदला गया</item>
+        <item quantity="other">%1$s फ़ोल्डरों के नाम बदले गए</item>
+    </plurals>
+    <plurals name="folders_unfavorited_n">
+        <item quantity="one">%1$s फ़ोल्डर पसंदीदा से हटाया गया</item>
+        <item quantity="other">%1$s फ़ोल्डर पसंदीदा से हटाए गए</item>
+    </plurals>
+    <plurals name="tags_updated_n">
+        <item quantity="one">%1$s आइटम के टैग अपडेट किए गए</item>
+        <item quantity="other">%1$s आइटम के टैग अपडेट किए गए</item>
+    </plurals>
+    <plurals name="people_deleted_n">
+        <item quantity="one">%1$s व्यक्ति हटाया गया</item>
+        <item quantity="other">%1$s लोग हटाए गए</item>
+    </plurals>
+    <plurals name="faces_confirmed_n">
+        <item quantity="one">%1$s चेहरे की पुष्टि हुई</item>
+        <item quantity="other">%1$s चेहरों की पुष्टि हुई</item>
+    </plurals>
+    <plurals name="faces_rejected_n">
+        <item quantity="one">%1$s चेहरा अस्वीकार किया गया</item>
+        <item quantity="other">%1$s चेहरे अस्वीकार किए गए</item>
+    </plurals>
+    <plurals name="groups_split_n">
+        <item quantity="one">%1$s समूह अलग किया गया</item>
+        <item quantity="other">%1$s समूह अलग किए गए</item>
+    </plurals>
     <string name="export_of_started">%1$s का निर्यात शुरू हुआ: बैकग्राउंड में जारी रहेगा</string>
     <string name="up">ऊपर</string>
     <string name="deselect_all">सभी का चयन हटाएँ</string>

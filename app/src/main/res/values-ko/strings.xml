@@ -1315,6 +1315,30 @@
     <plurals name="unfavorited_n">
         <item quantity="other">항목 %1$s개 즐겨찾기 해제함</item>
     </plurals>
+    <plurals name="renamed_n">
+        <item quantity="other">파일 %1$s개의 이름을 변경했습니다</item>
+    </plurals>
+    <plurals name="folders_renamed_n">
+        <item quantity="other">폴더 %1$s개의 이름을 변경했습니다</item>
+    </plurals>
+    <plurals name="folders_unfavorited_n">
+        <item quantity="other">폴더 %1$s개 즐겨찾기 해제함</item>
+    </plurals>
+    <plurals name="tags_updated_n">
+        <item quantity="other">항목 %1$s개의 태그를 업데이트했습니다</item>
+    </plurals>
+    <plurals name="people_deleted_n">
+        <item quantity="other">%1$s명을 삭제했습니다</item>
+    </plurals>
+    <plurals name="faces_confirmed_n">
+        <item quantity="other">얼굴 %1$s개를 확인했습니다</item>
+    </plurals>
+    <plurals name="faces_rejected_n">
+        <item quantity="other">얼굴 %1$s개를 거부했습니다</item>
+    </plurals>
+    <plurals name="groups_split_n">
+        <item quantity="other">그룹 %1$s개를 분할했습니다</item>
+    </plurals>
     <string name="export_of_started">%1$s 내보내기를 시작했습니다. 백그라운드에서 계속됩니다</string>
     <string name="up">상위로</string>
     <string name="deselect_all">모두 선택 해제</string>

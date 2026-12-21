@@ -1372,6 +1372,38 @@
         <item quantity="one">Aus Favoriten entfernt</item>
         <item quantity="other">%1$s Elemente aus Favoriten entfernt</item>
     </plurals>
+    <plurals name="renamed_n">
+        <item quantity="one">1 Datei umbenannt</item>
+        <item quantity="other">%1$s Dateien umbenannt</item>
+    </plurals>
+    <plurals name="folders_renamed_n">
+        <item quantity="one">1 Ordner umbenannt</item>
+        <item quantity="other">%1$s Ordner umbenannt</item>
+    </plurals>
+    <plurals name="folders_unfavorited_n">
+        <item quantity="one">1 Ordner aus Favoriten entfernt</item>
+        <item quantity="other">%1$s Ordner aus Favoriten entfernt</item>
+    </plurals>
+    <plurals name="tags_updated_n">
+        <item quantity="one">Tags bei 1 Element aktualisiert</item>
+        <item quantity="other">Tags bei %1$s Elementen aktualisiert</item>
+    </plurals>
+    <plurals name="people_deleted_n">
+        <item quantity="one">1 Person gelöscht</item>
+        <item quantity="other">%1$s Personen gelöscht</item>
+    </plurals>
+    <plurals name="faces_confirmed_n">
+        <item quantity="one">1 Gesicht bestätigt</item>
+        <item quantity="other">%1$s Gesichter bestätigt</item>
+    </plurals>
+    <plurals name="faces_rejected_n">
+        <item quantity="one">1 Gesicht abgelehnt</item>
+        <item quantity="other">%1$s Gesichter abgelehnt</item>
+    </plurals>
+    <plurals name="groups_split_n">
+        <item quantity="one">1 Gruppe geteilt</item>
+        <item quantity="other">%1$s Gruppen geteilt</item>
+    </plurals>
     <string name="export_of_started">Export von %1$s gestartet: Läuft im Hintergrund weiter</string>
     <string name="up">Nach oben</string>
     <string name="deselect_all">Alle abwählen</string>

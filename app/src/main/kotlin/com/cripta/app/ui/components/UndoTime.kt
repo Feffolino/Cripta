@@ -1,16 +1,11 @@
 package com.cripta.app.ui.components
 
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalAccessibilityManager
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /**
  * How long an "Annulla" is on offer, the same on every page: 8 s, or longer when the
@@ -40,17 +35,6 @@ suspend fun waitUnlocked(ms: Long, locked: State<Boolean>) {
         delay(step)
         if (!locked.value) left -= step
     }
-}
-
-/**
- * "[message] · Annulla" in [host] for [ms] ([rememberUndoMillis]), paused while the vault is
- * [locked]. True when the user tapped "Annulla"; false when it went by.
- */
-suspend fun SnackbarHostState.showUndo(message: String, action: String, ms: Long, locked: State<Boolean>): Boolean = coroutineScope {
-    val timer = launch { waitUnlocked(ms, locked); currentSnackbarData?.dismiss() }
-    val tapped = showSnackbar(message, action, duration = SnackbarDuration.Indefinite) == SnackbarResult.ActionPerformed
-    timer.cancel()
-    tapped
 }
 
 private const val UNDO_MS = 8_000L

@@ -2,6 +2,7 @@ package com.cripta.app.ui.favorites
 
 import androidx.compose.material3.minimumInteractiveComponentSize
 import com.cripta.app.R
+import com.cripta.app.plural
 import com.cripta.app.str
 
 import com.cripta.app.ui.theme.CriptaIcons
@@ -31,17 +32,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,7 +49,6 @@ import com.cripta.app.ui.components.MediaThumbCell
 import com.cripta.app.data.SortKey
 import com.cripta.app.ui.vault.FolderMosaic
 import com.cripta.app.ui.theme.Motion
-import kotlinx.coroutines.launch
 
 /** What the favorites page shows; the crossfade is keyed on it so the grid doesn't re-animate on
  *  every list change. */
@@ -73,8 +68,7 @@ fun FavoritesScreen(
     val folderPreviews by vm.folderPreviews.collectAsStateWithLifecycle()
     val sort by vm.sort.collectAsStateWithLifecycle()
     var sortMenu by remember { mutableStateOf(false) }
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    val notices = com.cripta.app.ui.components.rememberNotices()
 
     val favGrid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     Scaffold(
@@ -104,7 +98,7 @@ fun FavoritesScreen(
                 },
             )
         },
-        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(snackbar) },
+        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(notices) },
     ) { pad ->
         val phase = when {
             favoritesOrNull == null || foldersOrNull == null -> FavPhase.Loading
@@ -147,13 +141,9 @@ fun FavoritesScreen(
                                 },
                                 onRemoveFavorite = {
                                     vm.setFolderFavorite(folder.id, false)
-                                    scope.launch {
-                                        snackbar.currentSnackbarData?.dismiss()
-                                        if (snackbar.showSnackbar(str(R.string.folder_unfavorited), str(R.string.undo),
-                                                duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) {
-                                            vm.setFolderFavorite(folder.id, true)
-                                        }
-                                    }
+                                    notices.change("folders_unfavorited", listOf(folder.id), {
+                                        if (it.items == 1) str(R.string.folder_unfavorited) else plural(R.plurals.folders_unfavorited_n, it.items)
+                                    }) { vm.setFolderFavorite(folder.id, true).join() }
                                 },
                             )
                         }
@@ -178,13 +168,8 @@ fun FavoritesScreen(
                                     IconButton(
                                         onClick = {
                                             vm.setFavorite(file.id, false)
-                                            scope.launch {
-                                                snackbar.currentSnackbarData?.dismiss()
-                                                val r = snackbar.showSnackbar(
-                                                    str(R.string.unfavorited), actionLabel = str(R.string.undo),
-                                                    duration = SnackbarDuration.Short,
-                                                )
-                                                if (r == SnackbarResult.ActionPerformed) vm.setFavorite(file.id, true)
+                                            notices.change("unfavorited", listOf(file.id), { plural(R.plurals.unfavorited_n, it.items) }) {
+                                                vm.setFavorite(file.id, true).join()
                                             }
                                         },
                                         modifier = Modifier.minimumInteractiveComponentSize().size(40.dp),

@@ -1429,6 +1429,46 @@
         <item quantity="many">%1$s éléments retirés des favoris</item>
         <item quantity="other">%1$s éléments retirés des favoris</item>
     </plurals>
+    <plurals name="renamed_n">
+        <item quantity="one">%1$s fichier renommé</item>
+        <item quantity="many">%1$s fichiers renommés</item>
+        <item quantity="other">%1$s fichiers renommés</item>
+    </plurals>
+    <plurals name="folders_renamed_n">
+        <item quantity="one">%1$s dossier renommé</item>
+        <item quantity="many">%1$s dossiers renommés</item>
+        <item quantity="other">%1$s dossiers renommés</item>
+    </plurals>
+    <plurals name="folders_unfavorited_n">
+        <item quantity="one">%1$s dossier retiré des favoris</item>
+        <item quantity="many">%1$s dossiers retirés des favoris</item>
+        <item quantity="other">%1$s dossiers retirés des favoris</item>
+    </plurals>
+    <plurals name="tags_updated_n">
+        <item quantity="one">Étiquettes mises à jour sur %1$s élément</item>
+        <item quantity="many">Étiquettes mises à jour sur %1$s éléments</item>
+        <item quantity="other">Étiquettes mises à jour sur %1$s éléments</item>
+    </plurals>
+    <plurals name="people_deleted_n">
+        <item quantity="one">%1$s personne supprimée</item>
+        <item quantity="many">%1$s personnes supprimées</item>
+        <item quantity="other">%1$s personnes supprimées</item>
+    </plurals>
+    <plurals name="faces_confirmed_n">
+        <item quantity="one">%1$s visage confirmé</item>
+        <item quantity="many">%1$s visages confirmés</item>
+        <item quantity="other">%1$s visages confirmés</item>
+    </plurals>
+    <plurals name="faces_rejected_n">
+        <item quantity="one">%1$s visage refusé</item>
+        <item quantity="many">%1$s visages refusés</item>
+        <item quantity="other">%1$s visages refusés</item>
+    </plurals>
+    <plurals name="groups_split_n">
+        <item quantity="one">%1$s groupe divisé</item>
+        <item quantity="many">%1$s groupes divisés</item>
+        <item quantity="other">%1$s groupes divisés</item>
+    </plurals>
     <string name="export_of_started">Exportation de %1$s lancée : elle se poursuit en arrière-plan</string>
     <string name="up">Dossier parent</string>
     <string name="deselect_all">Tout désélectionner</string>

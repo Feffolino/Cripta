@@ -1315,6 +1315,30 @@
     <plurals name="unfavorited_n">
         <item quantity="other">%1$s 件をお気に入りから削除しました</item>
     </plurals>
+    <plurals name="renamed_n">
+        <item quantity="other">%1$s 件のファイル名を変更しました</item>
+    </plurals>
+    <plurals name="folders_renamed_n">
+        <item quantity="other">%1$s 件のフォルダー名を変更しました</item>
+    </plurals>
+    <plurals name="folders_unfavorited_n">
+        <item quantity="other">%1$s 件のフォルダーをお気に入りから削除しました</item>
+    </plurals>
+    <plurals name="tags_updated_n">
+        <item quantity="other">%1$s 件のタグを更新しました</item>
+    </plurals>
+    <plurals name="people_deleted_n">
+        <item quantity="other">%1$s 人を削除しました</item>
+    </plurals>
+    <plurals name="faces_confirmed_n">
+        <item quantity="other">%1$s 件の顔を確認しました</item>
+    </plurals>
+    <plurals name="faces_rejected_n">
+        <item quantity="other">%1$s 件の顔を却下しました</item>
+    </plurals>
+    <plurals name="groups_split_n">
+        <item quantity="other">%1$s 件のグループを分割しました</item>
+    </plurals>
     <string name="export_of_started">%1$s の書き出しを開始しました。バックグラウンドで続きます</string>
     <string name="up">上の階層へ</string>
     <string name="deselect_all">すべて選択解除</string>

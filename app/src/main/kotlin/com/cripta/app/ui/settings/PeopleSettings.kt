@@ -59,7 +59,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.semantics.semantics
-import com.cripta.app.ui.components.showUndo
 import com.cripta.app.ui.components.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -74,8 +73,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import com.cripta.app.ui.components.TextButton
 import androidx.compose.material3.TopAppBar
@@ -464,8 +461,6 @@ fun PeopleScreen(onBack: () -> Unit, onOpenFile: (String) -> Unit) {
     val overview by vm.people.collectAsStateWithLifecycle()
     val progress by vm.faceProgress.collectAsStateWithLifecycle()
     val message by vm.faceMessage.collectAsStateWithLifecycle()
-    val undo by vm.faceUndo.collectAsStateWithLifecycle()
-    val snackbar = remember { SnackbarHostState() }
     var filter by rememberSaveable { mutableStateOf(PeopleFilter.MAIN) }
     var query by rememberSaveable { mutableStateOf("") }
     var showStats by rememberSaveable { mutableStateOf(false) }
@@ -488,14 +483,7 @@ fun PeopleScreen(onBack: () -> Unit, onOpenFile: (String) -> Unit) {
         overview?.people?.filter(keep)?.ordered(sortKey, st.peopleSortAscending).orEmpty()
     }
     val shownCount = shown.size
-    // As long as in the viewer and the profile, not counting while the vault is locked.
-    val undoMs = com.cripta.app.ui.components.rememberUndoMillis()
-    val locked = com.cripta.app.ui.components.rememberVaultLocked()
-    LaunchedEffect(undo) {
-        val u = undo ?: return@LaunchedEffect
-        if (snackbar.showUndo(u.first, str(R.string.undo), undoMs, locked)) vm.undoFaceChange()
-        else if (vm.faceUndo.value === u) vm.faceUndo.value = null
-    }
+    com.cripta.app.ui.components.NoticesEffect(vm.notices)
     // The people picked, wherever they are: the bar's count, its actions and "Unisci" act on the
     // same ones, also those the chip or the search now leave out of view.
     val chosen = overview?.people.orEmpty().filter { it.id in selected }
@@ -535,7 +523,7 @@ fun PeopleScreen(onBack: () -> Unit, onOpenFile: (String) -> Unit) {
                     }
                 })
         },
-        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(snackbar) },
+        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(vm.notices) },
     ) { pad ->
         val o = overview
         if (o == null) {
@@ -824,7 +812,6 @@ private fun TodoPager(groups: List<FaceRepository.FaceGroup>, o: FaceRepository.
     val pager = androidx.compose.foundation.pager.rememberPagerState(initialPage = vm.lastTodoPage.coerceIn(0, maxOf(0, pages.size - 1))) { pages.size }
     LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { vm.lastTodoPage = it } }
     var naming by remember { mutableStateOf<List<Long>?>(null) }
-    val undo by vm.faceUndo.collectAsStateWithLifecycle()
     val close = { vm.lastTodoPage = 0; onClose() }
     com.cripta.app.ui.components.CriptaDialog(onDismissRequest = close,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -839,18 +826,8 @@ private fun TodoPager(groups: List<FaceRepository.FaceGroup>, o: FaceRepository.
                 },
                 navigationIcon = { IconButton(onClick = close) { Icon(CriptaIcons.ArrowBack, str(R.string.back)) } })
         }, bottomBar = {
-            // The snackbar of the page is under this screen: "Annulla" lives here instead.
-            // The message stays while the bar fades out (as in the viewer): emptied, it shrank first.
-            var last by remember { mutableStateOf("") }
-            undo?.let { last = it.first }
-            androidx.compose.animation.AnimatedVisibility(undo != null,
-                enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)),
-                exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))) {
-                Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(last, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { vm.undoFaceChange() }) { com.cripta.app.ui.components.ButtonText(str(R.string.undo)) }
-                }
-            }
+            // The host of the page is under this screen: the same notices show here too.
+            com.cripta.app.ui.components.CriptaSnackbarHost(vm.notices, Modifier.navigationBarsPadding())
         }) { pad ->
             if (pages.isEmpty()) {
                 Box(Modifier.fillMaxSize().padding(pad).padding(24.dp), contentAlignment = Alignment.Center) {

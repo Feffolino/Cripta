@@ -127,11 +127,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import com.cripta.app.ui.FloatingBar
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.snapshotFlow
@@ -297,26 +293,28 @@ fun VaultScreen(
     /** The "+" casts the same soft shadow as the bar (10dp). */
     val fabElevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(10.dp, 10.dp, 10.dp, 10.dp)
 
-    // Feedback for every action, with "Annulla" where the change can be reverted.
-    val snackbar = remember { SnackbarHostState() }
+    // Feedback for every action, with "Annulla" where the change can be reverted ([Notices]).
+    val notices = com.cripta.app.ui.components.rememberNotices()
     val uiScope = rememberCoroutineScope()
-    fun notify(message: String, undo: (() -> Unit)? = null) {
-        uiScope.launch {
-            snackbar.currentSnackbarData?.dismiss()
-            val r = snackbar.showSnackbar(
-                message,
-                actionLabel = if (undo != null) str(R.string.undo) else null,
-                withDismissAction = undo == null,
-                duration = if (undo != null) SnackbarDuration.Long else SnackbarDuration.Short,
-            )
-            if (r == SnackbarResult.ActionPerformed) undo?.invoke()
-        }
-    }
     fun countLabel(n: Int) = plural(R.plurals.items_n, n)
     fun folderLabel(id: Long?) = if (id == null) str(R.string.root) else "\"${allFolders.firstOrNull { it.id == id }?.name ?: str(R.string.folder_lc)}\""
     /** Which of [ids] are a folder's chosen cover (file → folder). */
     fun folderCoversOf(ids: Set<String>): Map<String, Long> =
         allFolders.mapNotNull { f -> f.coverFileId?.takeIf { it in ids }?.let { it to f.id } }.toMap()
+    /** Said after the work: the number really moved, and an undo only when something moved. */
+    fun movedNotice(ids: List<String>, moved: Int, target: Long?, undo: () -> kotlinx.coroutines.Job) {
+        val label = folderLabel(target)
+        when {
+            moved == 0 -> notices.error(str(R.string.bulk_partial, moved, ids.size))
+            // A partial move is not summed with others: its numbers are its own.
+            moved < ids.size -> notices.change(str(R.string.bulk_partial, moved, ids.size)) { undo().join() }
+            else -> notices.change("moved", ids, { sum ->
+                val done = plural(R.plurals.moved_items, sum.items)
+                // Moves to different folders, summed, name none.
+                if (sum.sameContext) str(R.string.moved_to, done, label) else done
+            }, context = target) { undo().join() }
+        }
+    }
     fun moveWithUndo(requested: List<String>, target: Long?) {
         // Only files still on screen: the undo snapshot below is taken from them, so a hidden id
         // would be moved without any way back.
@@ -326,14 +324,7 @@ fun VaultScreen(
         val prev = files.filter { it.file.id in set }.associate { it.file.id to it.file.folderId }
         // Covers chosen among them: the move drops them, the undo gives them back.
         val covers = folderCoversOf(set)
-        vm.moveFiles(ids, target) { moved ->
-            // After the work: the number really moved, and an undo only when something moved.
-            if (moved == 0) notify(str(R.string.bulk_partial, moved, ids.size))
-            else notify(
-                if (moved < ids.size) str(R.string.bulk_partial, moved, ids.size)
-                else str(R.string.moved_to, plural(R.plurals.moved_items, moved), folderLabel(target)),
-            ) { vm.restoreFolders(prev, covers) }
-        }
+        vm.moveFiles(ids, target) { moved -> movedNotice(ids, moved, target) { vm.restoreFolders(prev, covers) } }
     }
     /** Drop of a move drag. The drag may have changed folder, so the files can be off screen:
      *  the undo snapshot is [from], taken when the drag started. */
@@ -342,11 +333,7 @@ fun VaultScreen(
         if (moving.isEmpty()) return
         val covers = folderCoversOf(moving.toSet())
         vm.moveFiles(moving, target) { moved ->
-            if (moved == 0) notify(str(R.string.bulk_partial, moved, moving.size))
-            else notify(
-                if (moved < moving.size) str(R.string.bulk_partial, moved, moving.size)
-                else str(R.string.moved_to, plural(R.plurals.moved_items, moved), folderLabel(target)),
-            ) { vm.restoreFolders(moving.associateWith { from[it] }, covers) }
+            movedNotice(moving, moved, target) { vm.restoreFolders(moving.associateWith { from[it] }, covers) }
         }
     }
     fun favoriteWithUndo(requested: List<String>, fav: Boolean) {
@@ -356,10 +343,19 @@ fun VaultScreen(
         val set = ids.toSet()
         val prev = files.filter { it.file.id in set }.associate { it.file.id to it.file.isFavorite }
         vm.setFavorite(ids, fav)
-        val n = ids.size
-        notify(
-            if (fav) plural(R.plurals.favorited_n, n) else plural(R.plurals.unfavorited_n, n),
-        ) { vm.restoreFavorites(prev) }
+        notices.change(
+            if (fav) "favorited" else "unfavorited", ids,
+            { plural(if (fav) R.plurals.favorited_n else R.plurals.unfavorited_n, it.items) },
+        ) { vm.restoreFavorites(prev).join() }
+    }
+    /** Tags added to or taken off [asked] files: "Annulla" takes off (puts back) just those links. */
+    fun taggedNotice(asked: Int, diff: com.cripta.app.data.TagLinkDiff, kind: String, message: Int) {
+        // Files that already had (or lacked) the tags are left as they were: said so.
+        val partial = if (diff.files < asked) str(R.string.bulk_partial, diff.files, asked) else null
+        if (diff.isEmpty) notices.say(partial ?: str(message, countLabel(diff.files)))
+        else notices.change(kind, (diff.added + diff.removed).map { it.fileId }, { sum ->
+            partial?.takeIf { sum.changes == 1 } ?: str(message, countLabel(sum.items))
+        }) { vm.revertTagLinks(diff).join() }
     }
     // A selection belongs to the folder it was made in, and so does a search field opened from
     // the top bar with nothing typed: left open, Back would only close it on the next screen.
@@ -436,7 +432,7 @@ fun VaultScreen(
         if (tree != null && ids.isNotEmpty()) {
             vm.downloadToFolder(ids, tree)
             selection = emptySet()
-            notify(str(R.string.export_of_started, countLabel(ids.size)))
+            notices.say(str(R.string.export_of_started, countLabel(ids.size)))
         }
     }
 
@@ -904,7 +900,7 @@ fun VaultScreen(
                             // first finger keeps the files.
                             val open = {
                                 if (carried != null) vm.enterFolder(folder)
-                                else if (inSelection) notify(str(R.string.leave_selection_to_open))
+                                else if (inSelection) notices.say(str(R.string.leave_selection_to_open))
                                 else vm.enterFolder(folder)
                             }
                             FolderMosaic(
@@ -938,11 +934,8 @@ fun VaultScreen(
                                             CustomAccessibilityAction(if (folder.excludedFromRandom) str(R.string.include_in_random) else str(R.string.exclude_from_random)) {
                                                 val was = folder.excludedFromRandom
                                                 vm.setFolderRandomExcluded(folder.id, !was) { ok ->
-                                                    notify(when {
-                                                        !ok -> str(R.string.folder_change_failed)
-                                                        was -> str(R.string.folder_included_random)
-                                                        else -> str(R.string.folder_excluded_random)
-                                                    })
+                                                    if (!ok) notices.error(str(R.string.folder_change_failed))
+                                                    else notices.say(str(if (was) R.string.folder_included_random else R.string.folder_excluded_random))
                                                 }
                                                 true
                                             },
@@ -1343,7 +1336,7 @@ fun VaultScreen(
                             convertAsk = ids
                         } else {
                             vm.convertToMp4(ids)
-                            notify(str(R.string.conversion_queued))
+                            notices.say(str(R.string.conversion_queued))
                         }
                         selection = emptySet()
                     }
@@ -1361,7 +1354,7 @@ fun VaultScreen(
                     val ids = files.filter { it.file.id in selection && VaultRepository.isVideo(it.file.mimeType) }.map { it.file.id }
                     if (ids.isNotEmpty()) {
                         com.cripta.app.work.ConversionService.startIntroScan(ctx, manual = true, fileIds = ids)
-                        notify(str(R.string.intro_analysis_started))
+                        notices.say(str(R.string.intro_analysis_started))
                         selection = emptySet()
                     }
                 })
@@ -1397,7 +1390,7 @@ fun VaultScreen(
             ) { SelectionBar(selActions ?: lastSelActions) }
         }
         var snackHostPx by remember { mutableIntStateOf(0) }
-        com.cripta.app.ui.components.CriptaSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter), onHeight = { snackHostPx = it })
+        com.cripta.app.ui.components.CriptaSnackbarHost(notices, Modifier.align(Alignment.BottomCenter), onHeight = { snackHostPx = it })
         // The "+" and "a caso" buttons: 16dp above the bar, above a notice when there is one (its host
         // carries 12dp of margin of its own, 4dp of which are part of the step).
         val fabBottom by androidx.compose.animation.core.animateDpAsState(
@@ -1516,7 +1509,7 @@ fun VaultScreen(
 
     if (showNewFolder) {
         TextPromptDialog(str(R.string.new_folder), str(R.string.sort_name), confirmLabel = str(R.string.create),
-            onConfirm = { name -> vm.createFolder(name); showNewFolder = false; notify(str(R.string.folder_created, name)) },
+            onConfirm = { name -> vm.createFolder(name); showNewFolder = false; notices.say(str(R.string.folder_created, name)) },
             onDismiss = { showNewFolder = false })
     }
 
@@ -1528,7 +1521,11 @@ fun VaultScreen(
             onConfirm = { name ->
                 vm.renameFile(id, name); renameTargetId = null; selection = emptySet()
                 if (name != current) {
-                    notify(str(R.string.renamed_to, name), undo = if (current.isBlank()) null else ({ vm.renameFile(id, current) }))
+                    val said = str(R.string.renamed_to, name)
+                    if (current.isBlank()) notices.say(said)
+                    else notices.change("renamed", listOf(id), { if (it.items == 1) said else plural(R.plurals.renamed_n, it.items) }) {
+                        vm.renameFile(id, current).join()
+                    }
                 }
             },
             onDismiss = { renameTargetId = null })
@@ -1542,7 +1539,11 @@ fun VaultScreen(
             onConfirm = { names ->
                 tagTargetId = null; selection = emptySet()
                 // Announced once written, with an undo of exactly what changed.
-                vm.setTags(id, names) { diff -> if (!diff.isEmpty) notify(str(R.string.tags_updated)) { vm.revertTagLinks(diff) } }
+                vm.setTags(id, names) { diff ->
+                    if (!diff.isEmpty) notices.change("tags_updated", listOf(id), {
+                        if (it.items == 1) str(R.string.tags_updated) else plural(R.plurals.tags_updated_n, it.items)
+                    }) { vm.revertTagLinks(diff).join() }
+                }
             },
             onSaveTag = { t, draft -> vm.saveTag(t.id, draft) },
             onCreateTag = { draft -> vm.createTag(draft) },
@@ -1562,22 +1563,12 @@ fun VaultScreen(
                 // and "Annulla" takes off just those links.
                 val ids = selection.filter { it in visibleIds }
                 batchTag = false; selection = emptySet()
-                vm.addTagsToFiles(ids, names) { diff ->
-                    val undo: (() -> Unit)? = if (diff.isEmpty) null else ({ vm.revertTagLinks(diff) })
-                    // Files that already had (or lacked) the tags are left as they were: said so.
-                    notify(if (diff.files < ids.size) str(R.string.bulk_partial, diff.files, ids.size)
-                        else str(R.string.tags_added_to, countLabel(diff.files)), undo)
-                }
+                vm.addTagsToFiles(ids, names) { diff -> taggedNotice(ids.size, diff, "tags_added", R.string.tags_added_to) }
             },
             onRemove = { chosen ->
                 val ids = selection.filter { it in visibleIds }
                 batchTag = false; selection = emptySet()
-                vm.removeTagsFromFiles(ids, chosen) { diff ->
-                    val undo: (() -> Unit)? = if (diff.isEmpty) null else ({ vm.revertTagLinks(diff) })
-                    // Files that already had (or lacked) the tags are left as they were: said so.
-                    notify(if (diff.files < ids.size) str(R.string.bulk_partial, diff.files, ids.size)
-                        else str(R.string.tags_removed_from, countLabel(diff.files)), undo)
-                }
+                vm.removeTagsFromFiles(ids, chosen) { diff -> taggedNotice(ids.size, diff, "tags_removed", R.string.tags_removed_from) }
             },
             onCreateTag = { draft -> vm.createTag(draft) },
             onDismiss = { batchTag = false },
@@ -1604,7 +1595,7 @@ fun VaultScreen(
                 val current = folder.id == path.lastOrNull()?.id
                 if (!current) SheetAction(CriptaIcons.Folder, str(R.string.open)) {
                     folderMenu = null
-                    if (inSelection) notify(str(R.string.leave_selection_to_open)) else vm.enterFolder(folder)
+                    if (inSelection) notices.say(str(R.string.leave_selection_to_open)) else vm.enterFolder(folder)
                 }
                 SheetAction(CriptaIcons.DriveFileRenameOutline, str(R.string.rename)) { folderToRename = folder; folderMenu = null }
                 SheetAction(if (folder.isFavorite) CriptaIcons.Star else CriptaIcons.StarBorder,
@@ -1616,18 +1607,15 @@ fun VaultScreen(
                     value = !folder.excludedFromRandom && vm.randomExcludedByAncestor(folder.id)
                 }
                 if (inherited) SheetAction(CriptaIcons.Casino, str(R.string.folder_random_inherited)) {
-                    folderMenu = null; notify(str(R.string.folder_random_inherited))
+                    folderMenu = null; notices.say(str(R.string.folder_random_inherited))
                 } else SheetAction(CriptaIcons.Casino,
                     if (folder.excludedFromRandom) str(R.string.include_in_random) else str(R.string.exclude_from_random)) {
                     val wasExcluded = folder.excludedFromRandom
                     folderMenu = null
                     // Said once written: a folder gone meanwhile gets no "done".
                     vm.setFolderRandomExcluded(folder.id, !wasExcluded) { ok ->
-                        notify(when {
-                            !ok -> str(R.string.folder_change_failed)
-                            wasExcluded -> str(R.string.folder_included_random)
-                            else -> str(R.string.folder_excluded_random)
-                        })
+                        if (!ok) notices.error(str(R.string.folder_change_failed))
+                        else notices.say(str(if (wasExcluded) R.string.folder_included_random else R.string.folder_excluded_random))
                     }
                 }
                 SheetAction(CriptaIcons.Palette, str(R.string.customise_colour_icon)) { folderToStyle = folder; folderMenu = null }
@@ -1641,7 +1629,9 @@ fun VaultScreen(
         TextPromptDialog(str(R.string.rename_folder), str(R.string.sort_name), initial = folder.name, confirmLabel = str(R.string.rename),
             onConfirm = { name ->
                 vm.renameFolder(folder, name); folderToRename = null
-                if (name != folder.name) notify(str(R.string.folder_renamed)) { vm.renameFolder(folder, folder.name) }
+                if (name != folder.name) notices.change("folder_renamed", listOf(folder.id), {
+                    if (it.items == 1) str(R.string.folder_renamed) else plural(R.plurals.folders_renamed_n, it.items)
+                }) { vm.renameFolder(folder, folder.name).join() }
             },
             onDismiss = { folderToRename = null })
     }
@@ -1654,11 +1644,8 @@ fun VaultScreen(
             onPick = { id ->
                 folderToCover = null
                 vm.setFolderCover(folder.id, id) { ok ->
-                    notify(when {
-                        !ok -> str(R.string.folder_change_failed)
-                        id == null -> str(R.string.cover_automatic)
-                        else -> str(R.string.cover_changed)
-                    })
+                    if (!ok) notices.error(str(R.string.folder_change_failed))
+                    else notices.say(str(if (id == null) R.string.cover_automatic else R.string.cover_changed))
                 }
             },
             onDismiss = { folderToCover = null },
@@ -1673,7 +1660,7 @@ fun VaultScreen(
             thumb = { vm.thumb(it) },
             onConfirm = { c, i, picked ->
                 folderToStyle = null
-                vm.setFolderStyle(folder.id, c, i, iconChanged = picked) { ok -> if (!ok) notify(str(R.string.folder_change_failed)) }
+                vm.setFolderStyle(folder.id, c, i, iconChanged = picked) { ok -> if (!ok) notices.error(str(R.string.folder_change_failed)) }
             },
             onDismiss = { folderToStyle = null },
         )
@@ -1725,7 +1712,7 @@ fun VaultScreen(
             onConfirm = { choices, forAll ->
                 compressAsk = null
                 vm.compress(choices, forAll)
-                notify(str(R.string.compression_started))
+                notices.say(str(R.string.compression_started))
             },
             onDismiss = { compressAsk = null },
         )
@@ -1737,7 +1724,7 @@ fun VaultScreen(
             onConfirm = { after, rememberIt ->
                 vm.convertToMp4(ids, after, rememberIt)
                 convertAsk = null
-                notify(str(R.string.conversion_queued))
+                notices.say(str(R.string.conversion_queued))
             },
             onDismiss = { convertAsk = null },
         )
@@ -1782,13 +1769,8 @@ fun VaultScreen(
                     selection = emptySet(); confirmMultiDelete = false
                     // Said after the work, with the number really done.
                     vm.deleteFiles(toDelete) { done ->
-                        notify(
-                            when {
-                                done < n -> str(R.string.bulk_partial, done, n)
-                                trashEnabled -> plural(R.plurals.files_trashed, done)
-                                else -> plural(R.plurals.files_deleted, done)
-                            },
-                        )
+                        if (done < n) notices.error(str(R.string.bulk_partial, done, n))
+                        else notices.say(plural(if (trashEnabled) R.plurals.files_trashed else R.plurals.files_deleted, done))
                     }
                 }) {
                     com.cripta.app.ui.components.ButtonText(str(R.string.delete), color = MaterialTheme.colorScheme.error)
@@ -1806,7 +1788,7 @@ fun VaultScreen(
                 vm.regenerateCovers(videoIds, cover)
                 showRegenCover = false
                 selection = emptySet()
-                notify(str(R.string.regenerating_covers))
+                notices.say(str(R.string.regenerating_covers))
             },
             onDismiss = { showRegenCover = false },
         )
@@ -1836,13 +1818,8 @@ fun VaultScreen(
                 TextButton(onClick = {
                     folderToDelete = null
                     vm.deleteFolder(folder) { done ->
-                        notify(
-                            when {
-                                done == 0 -> str(R.string.bulk_partial, 0, 1)
-                                trashEnabled -> str(R.string.folder_in_trash, folder.name)
-                                else -> str(R.string.folder_deleted, folder.name)
-                            },
-                        )
+                        if (done == 0) notices.error(str(R.string.bulk_partial, 0, 1))
+                        else notices.say(str(if (trashEnabled) R.string.folder_in_trash else R.string.folder_deleted, folder.name))
                     }
                 }) {
                     com.cripta.app.ui.components.ButtonText(if (trashEnabled) str(R.string.move_to_trash) else if (n == 0) str(R.string.delete) else str(R.string.delete_all), color = MaterialTheme.colorScheme.error)
@@ -1864,7 +1841,7 @@ fun VaultScreen(
                 )
             },
             confirmButton = { TextButton(onClick = {
-                vm.deleteOriginals(pendingOriginals) { kept -> if (kept > 0) notify(plural(R.plurals.n_originals_kept, kept)) }
+                vm.deleteOriginals(pendingOriginals) { kept -> if (kept > 0) notices.say(plural(R.plurals.n_originals_kept, kept)) }
             }) { com.cripta.app.ui.components.ButtonText(plural(R.plurals.delete_original_btn, n)) } },
             dismissButton = { TextButton(onClick = { vm.clearPendingOriginals() }) { com.cripta.app.ui.components.ButtonText(str(R.string.keep)) } },
         )

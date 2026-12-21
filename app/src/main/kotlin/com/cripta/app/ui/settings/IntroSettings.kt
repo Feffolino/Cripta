@@ -112,7 +112,6 @@ internal fun IntroSettings(s: Settings, vm: SettingsViewModel, onOpenFile: (Stri
     }
     if (resultsOpen) overview?.let { o ->
         val groups by vm.introGroups.collectAsStateWithLifecycle()
-        val introMessage by vm.introMessage.collectAsStateWithLifecycle()
         val actions = remember(vm) {
             SignatureActions(
                 rename = vm::renameSignature, merge = vm::mergeSignatures, delete = vm::deleteSignatures,
@@ -120,7 +119,7 @@ internal fun IntroSettings(s: Settings, vm: SettingsViewModel, onOpenFile: (Stri
             )
         }
         IntroResultsPage(o, thumb = { vm.thumbOf(it) }, groups = groups, onLoadGroups = { vm.loadIntroGroups(it) },
-            actions = actions, message = introMessage, onMessageShown = { vm.introMessage.value = null },
+            actions = actions, notices = vm.notices,
             onClose = { vm.introResultsOpen.value = false },
             onOpen = { ids, id -> vm.openFromResults(ids); onOpenFile(id) })
     }
@@ -255,8 +254,7 @@ private fun IntroResultsPage(
     groups: Pair<SegmentKind, List<IntroRepository.Signature>>?,
     onLoadGroups: (SegmentKind) -> Unit,
     actions: SignatureActions,
-    message: String?,
-    onMessageShown: () -> Unit,
+    notices: com.cripta.app.ui.components.Notices,
     onClose: () -> Unit,
     onOpen: (List<String>, String) -> Unit,
 ) {
@@ -271,8 +269,6 @@ private fun IntroResultsPage(
     LaunchedEffect(filter) { filter.kind?.let(onLoadGroups); expanded = emptySet(); selected = emptySet() }
     // After a change the list is reloaded: its positions (unsaved keys) may have moved.
     LaunchedEffect(groups) { selected = emptySet() }
-    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
-    LaunchedEffect(message) { message?.let { snackbar.showSnackbar(it); onMessageShown() } }
     val selectedSigs = groups?.second?.withIndex()?.filter { sigKey(it.index, it.value) in selected }?.map { it.value }.orEmpty()
     fun matches(name: String) = query.isBlank() || name.contains(query.trim(), ignoreCase = true)
     val shown = remember(o, filter, query) {
@@ -314,7 +310,7 @@ private fun IntroResultsPage(
                     navigationIcon = { IconButton(onClick = onClose) { Icon(CriptaIcons.ArrowBack, str(R.string.back)) } },
                 )
             },
-            snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(snackbar) },
+            snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(notices) },
         ) { pad ->
             LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp, 4.dp, 16.dp, 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {

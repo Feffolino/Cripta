@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -160,7 +161,7 @@ class SettingsViewModel @Inject constructor(
 
     private fun openInstaller(ctx: android.content.Context, apk: java.io.File) {
         runCatching { updater.install(ctx, apk) }
-            .onFailure { _message.value = str(R.string.installer_open_failed) }
+            .onFailure { notices.error(str(R.string.installer_open_failed)) }
     }
 
     /** Italian, user-facing text for a network/IO failure (never the raw exception message). */
@@ -206,7 +207,7 @@ class SettingsViewModel @Inject constructor(
     /** Cleanup: drop the covers cached on disk; says how much was freed. */
     fun clearCache() = launchHeld("clearCache") {
         val freed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { thumbs.clearDiskCache() }
-        _message.value = str(R.string.cache_cleared, com.cripta.app.ui.components.formatBytes(freed))
+        notices.say(str(R.string.cache_cleared, com.cripta.app.ui.components.formatBytes(freed)))
         refreshSpace()
     }
 
@@ -286,7 +287,7 @@ class SettingsViewModel @Inject constructor(
             throw e
         } catch (e: Exception) {
             logException(android.util.Log.ERROR, "SettingsViewModel", "preference not saved", e)
-            _message.value = str(R.string.setting_save_failed)
+            notices.error(str(R.string.setting_save_failed))
         }
     }
 
@@ -302,7 +303,7 @@ class SettingsViewModel @Inject constructor(
         } catch (e: Exception) {
             logException(android.util.Log.ERROR, "SettingsViewModel", "$what failed", e)
             // Said, as a preference that is not saved: the lists show what is left, not why.
-            _message.value = str(R.string.operation_failed, com.cripta.app.work.UserErrors.of(e))
+            notices.error(str(R.string.operation_failed, com.cripta.app.work.UserErrors.of(e)))
         }
     }
 
@@ -359,14 +360,11 @@ class SettingsViewModel @Inject constructor(
         runCatching { intro.signatures(kind) }.getOrNull()?.let { introGroups.value = kind to it }
     }
 
-    /** Outcome of a signature change, shown on the results page (it covers the Settings snackbar). */
-    val introMessage = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
-
     /** Runs a signature change, then reloads the signatures and the counts. */
     private fun signatureAction(kind: com.cripta.app.media.intro.SegmentKind, done: String, block: suspend () -> Unit) =
         safeScope.launch {
             val ok = runCatching { block() }.isSuccess
-            introMessage.value = if (ok) done else str(R.string.operation_failed_short)
+            if (ok) notices.say(done) else notices.error(str(R.string.operation_failed_short))
             runCatching { intro.signatures(kind) }.getOrNull()?.let { introGroups.value = kind to it }
             refreshIntro()
         }
@@ -388,8 +386,11 @@ class SettingsViewModel @Inject constructor(
     val faceProgress = com.cripta.app.work.ConversionService.faceProgress
     /** The answer to "Confronta" / "Perché?", shown in a dialog. */
     val faceMessage = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
-    /** The last change that can be taken back, with what the snackbar says. */
-    val faceUndo = kotlinx.coroutines.flow.MutableStateFlow<Pair<String, com.cripta.app.data.face.Undo>?>(null)
+    /**
+     * The notices of the pages this view model serves (Impostazioni, Persone, a profile), held here
+     * so that the "Annulla" still on offer is there again on the way back from a media.
+     */
+    val notices = com.cripta.app.ui.components.Notices()
     fun setFacesAnalyzeNew(v: Boolean) = savePref { store.setFacesAnalyzeNew(v) }
     fun setFaceMoments(v: Boolean) = savePref { store.setFaceMoments(v) }
     fun setPeopleOnHome(v: String) = savePref { store.setPeopleOnHome(v) }
@@ -401,7 +402,10 @@ class SettingsViewModel @Inject constructor(
         try {
             val u = faces.keepFacesApart(a, b)
             groupsVersion.value++
-            faceUndo.value = str(R.string.group_split) to suspend { u(); groupsVersion.value += 1 }
+            // Each split is one more, whatever faces it has.
+            offerUndo("group_split", listOf(Any()), { if (it == 1) str(R.string.group_split) else plural(R.plurals.groups_split_n, it) }) {
+                u(); groupsVersion.value += 1
+            }
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
             faceMessage.value = str(R.string.operation_failed_prefix) + com.cripta.app.work.UserErrors.of(e)
         }
@@ -437,43 +441,45 @@ class SettingsViewModel @Inject constructor(
             faceMessage.value = str(R.string.operation_failed_prefix) + com.cripta.app.work.UserErrors.of(e)
         }
     }
-    /** Run [block] and offer its undo as "[message] · Annulla". */
-    private fun undoable(message: String, block: suspend () -> com.cripta.app.data.face.Undo) = faceAction { faceUndo.value = message to block() }
+    /** "Annulla" for a change of faces or people, summed with the others of its [kind] on offer. */
+    private fun offerUndo(kind: String, items: Collection<Any>, message: (Int) -> String, undo: com.cripta.app.data.face.Undo) =
+        notices.change(
+            kind, items, { message(it.items) },
+            onUndoFailed = { faceMessage.value = str(R.string.operation_failed_prefix) + com.cripta.app.work.UserErrors.of(it) },
+            // In this view model's scope: its failure comes back to the notices, which keep it on offer.
+        ) { safeScope.async { undo() }.await() }
+    /** Run [block] and offer its undo. */
+    private fun undoable(kind: String, items: Collection<Any>, message: (Int) -> String, block: suspend () -> com.cripta.app.data.face.Undo) =
+        faceAction { val u = block(); offerUndo(kind, items, message, u) }
     /**
      * [faceAction] for a change of faces or people that has no "Annulla" of its own: the one still
      * on offer goes first. Its snapshot was taken before this change, and taking it back put the
      * old faces and people back over it (as in the viewer).
      */
-    private fun faceChange(onFailed: () -> Unit = {}, block: suspend () -> Unit) = faceAction(onFailed) { faceUndo.value = null; block() }
-    fun undoFaceChange() {
-        val u = faceUndo.value ?: return
-        faceUndo.value = null
-        faceAction(onFailed = {
-            // Not undone: "Annulla" stays on offer to try again (unless something newer took its place).
-            if (faceUndo.value == null) faceUndo.value = u
-        }) { u.second() }
-    }
+    private fun faceChange(onFailed: () -> Unit = {}, block: suspend () -> Unit) = faceAction(onFailed) { notices.dropUndo(); block() }
     fun renamePerson(id: Long, name: String) = faceAction { faces.rename(id, name) }
     fun setPersonFavorite(id: Long, favorite: Boolean) = faceAction { faces.setFavorite(id, favorite) }
     fun mergePeople(into: Long, others: Collection<Long>) =
-        undoable(plural(R.plurals.people_merged, others.size + 1)) { faces.merge(into, others) }
+        undoable("people_merged", others + into, { plural(R.plurals.people_merged, it) }) { faces.merge(into, others) }
     fun keepApart(a: Long, b: Long) = faceAction { faces.keepApart(a, b) }
     fun ignorePerson(id: Long) = ignorePeople(listOf(id))
     /** "Nascondi" on the people picked: one "Annulla" for all of them. */
     fun ignorePeople(ids: Collection<Long>) {
         if (ids.isEmpty()) return
-        undoable(plural(R.plurals.people_hidden, ids.size)) { faces.ignore(ids) }
+        undoable("people_hidden", ids, { plural(R.plurals.people_hidden, it) }) { faces.ignore(ids) }
     }
     /** "Elimina la persona" (no media left): their name, notes and links come back with "Annulla". */
-    fun deleteEmptyPerson(id: Long) = undoable(str(R.string.person_deleted)) { faces.deleteEmpty(id) }
+    fun deleteEmptyPerson(id: Long) = undoable("person_deleted", listOf(id),
+        { if (it == 1) str(R.string.person_deleted) else plural(R.plurals.people_deleted_n, it) }) { faces.deleteEmpty(id) }
     fun restorePerson(id: Long) = faceAction { faces.restore(id) }
     /** "Ripristina" on the hidden people picked. */
     fun restorePeople(ids: Collection<Long>) = faceAction { ids.forEach { faces.restore(it) } }
     fun removeFromPerson(personId: Long, fileIds: Collection<String>) =
-        undoable(plural(R.plurals.media_removed, fileIds.size)) { faces.removeMedia(personId, fileIds) }
+        undoable("media_removed", fileIds.map { personId to it }, { plural(R.plurals.media_removed, it) }) { faces.removeMedia(personId, fileIds) }
     /** "Sposta a…" ([to] a person) or "Dividi" ([to] null: a new person named [newName]). */
     fun moveToPerson(from: Long, fileIds: Collection<String>, to: Long?, newName: String = "") = faceChange { faces.moveMedia(from, fileIds, to, newName) }
-    fun confirmFace(trackId: Long, personId: Long) = undoable(str(R.string.confirmed)) { faces.assign(trackId, personId).also { lookCloser(listOf(trackId)) } }
+    fun confirmFace(trackId: Long, personId: Long) = undoable("face_confirmed", listOf(trackId),
+        { if (it == 1) str(R.string.confirmed) else plural(R.plurals.faces_confirmed_n, it) }) { faces.assign(trackId, personId).also { lookCloser(listOf(trackId)) } }
     /** Faces confirmed: their videos are looked at closer in the background ([com.cripta.app.data.face.FaceRepository.refine]). */
     private suspend fun lookCloser(trackIds: Collection<Long>) =
         com.cripta.app.work.ConversionService.startFaceRefine(appContext, faces.videosOf(trackIds))
@@ -485,17 +491,19 @@ class SettingsViewModel @Inject constructor(
     fun refineAll() = faceAction {
         com.cripta.app.work.ConversionService.startFaceRefine(appContext, faces.refineWanted(), manual = true)
     }
-    fun rejectFace(trackId: Long, personId: Long) = undoable(str(R.string.rejected)) { faces.reject(trackId, personId) }
+    fun rejectFace(trackId: Long, personId: Long) = undoable("face_rejected", listOf(trackId),
+        { if (it == 1) str(R.string.rejected) else plural(R.plurals.faces_rejected_n, it) }) { faces.reject(trackId, personId) }
     fun setPersonCover(personId: Long, trackId: Long) = faceChange { faces.setCover(personId, trackId) }
     /** "Da sistemare": the unassigned faces grouped by likeness. */
     suspend fun unsortedGroups() = faces.unsortedGroups()
     fun deleteFaces(trackIds: Collection<Long>, everywhere: Boolean) =
-        undoable(plural(R.plurals.faces_deleted, trackIds.size).let { if (everywhere) str(R.string.x_everywhere, it) else it }) {
+        undoable(if (everywhere) "faces_deleted_everywhere" else "faces_deleted", trackIds,
+            { n -> plural(R.plurals.faces_deleted, n).let { if (everywhere) str(R.string.x_everywhere, it) else it } }) {
             faces.deleteFaces(trackIds, everywhere)
         }
     /** A group of faces to [personId], or to a new person named [newName]. */
     fun assignFaces(trackIds: Collection<Long>, personId: Long?, newName: String) =
-        undoable(plural(R.plurals.faces_assigned, trackIds.size)) {
+        undoable("faces_assigned", trackIds, { plural(R.plurals.faces_assigned, it) }) {
             faces.assignAll(trackIds, personId ?: faces.newPerson(newName)).also { lookCloser(trackIds) }
         }
     /** Faces the user deleted, left out of new analyses. */
@@ -557,9 +565,6 @@ class SettingsViewModel @Inject constructor(
         if (_update.value !is UpdateState.Downloading) _update.value = UpdateState.Idle
     }
     fun setVideoStartMuted(v: Boolean) = savePref { store.setVideoStartMuted(v) }
-    private val _message = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
-    val message: StateFlow<String?> = _message
-    fun clearMessage() { _message.value = null }
 
     /** Backup/restore running now (label shown with a progress bar), or null. */
     val backupBusy: StateFlow<String?> = backups.running.map { it?.label }
@@ -593,7 +598,7 @@ class SettingsViewModel @Inject constructor(
     init {
         // The outcome of a backup / restore run by the service, shown when Settings is open.
         safeScope.launch {
-            backups.result.collect { r -> if (r != null) { _message.value = r; backups.consumeResult() } }
+            backups.result.collect { r -> if (r != null) { notices.say(r); backups.consumeResult() } }
         }
     }
 
@@ -629,14 +634,14 @@ class SettingsViewModel @Inject constructor(
             throw e
         } catch (e: Exception) {
             logException(android.util.Log.ERROR, "SettingsViewModel", "tag change not saved", e)
-            _message.value = str(R.string.tags_not_changed)
+            notices.error(str(R.string.tags_not_changed))
         }
     }
 
     /** A new tag with its whole look, in one write. A name already in the library is said so, not reused. */
     fun createTag(draft: com.cripta.app.ui.vault.TagDraft) = tagChange {
         val r = repo.createTag(draft.name, draft.alias, draft.icon, draft.color, draft.pinned, draft.onCovers)
-        if (!r.created) _message.value = str(R.string.tag_exists, draft.name)
+        if (!r.created) notices.error(str(R.string.tag_exists, draft.name))
     }
 
     /**
@@ -676,7 +681,7 @@ class SettingsViewModel @Inject constructor(
     fun saveTag(id: Long, draft: com.cripta.app.ui.vault.TagDraft) = tagChange {
         when (repo.saveTag(id, draft.name, draft.alias, draft.color, draft.pinned, draft.icon, draft.onCovers)) {
             com.cripta.app.data.TagSave.SAVED -> Unit
-            com.cripta.app.data.TagSave.NAME_TAKEN -> _message.value = str(R.string.tag_exists, draft.name)
+            com.cripta.app.data.TagSave.NAME_TAKEN -> notices.error(str(R.string.tag_exists, draft.name))
             com.cripta.app.data.TagSave.MISSING -> Unit   // deleted meanwhile: nothing to save into
         }
     }
@@ -729,7 +734,7 @@ class SettingsViewModel @Inject constructor(
                     throw e
                 } catch (e: Exception) {
                     logException(android.util.Log.ERROR, "SettingsViewModel", "tag order not saved", e)
-                    _message.value = str(R.string.setting_save_failed)
+                    notices.error(str(R.string.setting_save_failed))
                 }
             }
         }
@@ -783,10 +788,10 @@ class SettingsViewModel @Inject constructor(
             }
             r.onSuccess {
                 _unlockMode.value = keyVault.unlockMode
-                _message.value = str(R.string.unlock_mode_set, mode.label.replaceFirstChar { it.lowercase() })
+                notices.say(str(R.string.unlock_mode_set, mode.label.replaceFirstChar { it.lowercase() }))
             }.onFailure {
                 logException(android.util.Log.ERROR, "SettingsVM", "unlock mode change failed", it)
-                _message.value = str(R.string.unlock_mode_failed)
+                notices.error(str(R.string.unlock_mode_failed))
             }
         }
 
@@ -967,7 +972,7 @@ class SettingsViewModel @Inject constructor(
                 if (st.error != null && openWhenDone) {
                     openWhenDone = false
                     android.util.Log.w("SettingsViewModel", "duplicate scan failed: ${st.error}")
-                    _message.value = str(R.string.scan_failed)
+                    notices.error(str(R.string.scan_failed))
                 }
             }
         }

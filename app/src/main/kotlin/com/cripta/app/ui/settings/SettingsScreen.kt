@@ -84,10 +84,9 @@ fun SettingsScreen(
 ) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val tags by vm.tags.collectAsStateWithLifecycle()
-    val message by vm.message.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val pkgInfo = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0) }.getOrNull() }
-    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
+    com.cripta.app.ui.components.NoticesEffect(vm.notices)
     val updateState by vm.update.collectAsStateWithLifecycle()
     // The update's installer opens only while this screen is the one in front (see the view model).
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -99,9 +98,6 @@ fun SettingsScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         vm.setSettingsForeground(lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED))
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer); vm.setSettingsForeground(false) }
-    }
-    LaunchedEffect(message) {
-        message?.let { snackbar.showSnackbar(it); vm.clearMessage() }
     }
 
     var pendingExport by remember { mutableStateOf<android.net.Uri?>(null) }
@@ -207,7 +203,7 @@ fun SettingsScreen(
                 },
             )
         },
-        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(snackbar) },
+        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(vm.notices) },
     ) { pad ->
       // List <-> category page: the same page motion as the rest of the app (Back included).
       androidx.compose.animation.AnimatedContent(

@@ -1600,6 +1600,70 @@
         <item quantity="many">أُزيل %1$s عنصر من المفضلة</item>
         <item quantity="other">أُزيل %1$s عنصر من المفضلة</item>
     </plurals>
+    <plurals name="renamed_n">
+        <item quantity="zero">أُعيدت تسمية %1$s ملف</item>
+        <item quantity="one">أُعيدت تسمية ملف واحد</item>
+        <item quantity="two">أُعيدت تسمية ملفين (%1$s)</item>
+        <item quantity="few">أُعيدت تسمية %1$s ملفات</item>
+        <item quantity="many">أُعيدت تسمية %1$s ملف</item>
+        <item quantity="other">أُعيدت تسمية %1$s ملف</item>
+    </plurals>
+    <plurals name="folders_renamed_n">
+        <item quantity="zero">أُعيدت تسمية %1$s مجلد</item>
+        <item quantity="one">أُعيدت تسمية مجلد واحد</item>
+        <item quantity="two">أُعيدت تسمية مجلدين (%1$s)</item>
+        <item quantity="few">أُعيدت تسمية %1$s مجلدات</item>
+        <item quantity="many">أُعيدت تسمية %1$s مجلد</item>
+        <item quantity="other">أُعيدت تسمية %1$s مجلد</item>
+    </plurals>
+    <plurals name="folders_unfavorited_n">
+        <item quantity="zero">أُزيل %1$s مجلد من المفضلة</item>
+        <item quantity="one">أُزيل مجلد واحد من المفضلة</item>
+        <item quantity="two">أُزيل مجلدان (%1$s) من المفضلة</item>
+        <item quantity="few">أُزيلت %1$s مجلدات من المفضلة</item>
+        <item quantity="many">أُزيل %1$s مجلد من المفضلة</item>
+        <item quantity="other">أُزيل %1$s مجلد من المفضلة</item>
+    </plurals>
+    <plurals name="tags_updated_n">
+        <item quantity="zero">حُدِّثت وسوم %1$s عنصر</item>
+        <item quantity="one">حُدِّثت وسوم عنصر واحد</item>
+        <item quantity="two">حُدِّثت وسوم عنصرين (%1$s)</item>
+        <item quantity="few">حُدِّثت وسوم %1$s عناصر</item>
+        <item quantity="many">حُدِّثت وسوم %1$s عنصر</item>
+        <item quantity="other">حُدِّثت وسوم %1$s عنصر</item>
+    </plurals>
+    <plurals name="people_deleted_n">
+        <item quantity="zero">حُذف %1$s شخص</item>
+        <item quantity="one">حُذف شخص واحد</item>
+        <item quantity="two">حُذف شخصان (%1$s)</item>
+        <item quantity="few">حُذف %1$s أشخاص</item>
+        <item quantity="many">حُذف %1$s شخص</item>
+        <item quantity="other">حُذف %1$s شخص</item>
+    </plurals>
+    <plurals name="faces_confirmed_n">
+        <item quantity="zero">أُكِّد %1$s وجه</item>
+        <item quantity="one">أُكِّد وجه واحد</item>
+        <item quantity="two">أُكِّد وجهان (%1$s)</item>
+        <item quantity="few">أُكِّدت %1$s وجوه</item>
+        <item quantity="many">أُكِّد %1$s وجه</item>
+        <item quantity="other">أُكِّد %1$s وجه</item>
+    </plurals>
+    <plurals name="faces_rejected_n">
+        <item quantity="zero">رُفض %1$s وجه</item>
+        <item quantity="one">رُفض وجه واحد</item>
+        <item quantity="two">رُفض وجهان (%1$s)</item>
+        <item quantity="few">رُفضت %1$s وجوه</item>
+        <item quantity="many">رُفض %1$s وجه</item>
+        <item quantity="other">رُفض %1$s وجه</item>
+    </plurals>
+    <plurals name="groups_split_n">
+        <item quantity="zero">فُصلت %1$s مجموعة</item>
+        <item quantity="one">فُصلت مجموعة واحدة</item>
+        <item quantity="two">فُصلت مجموعتان (%1$s)</item>
+        <item quantity="few">فُصلت %1$s مجموعات</item>
+        <item quantity="many">فُصلت %1$s مجموعة</item>
+        <item quantity="other">فُصلت %1$s مجموعة</item>
+    </plurals>
     <string name="export_of_started">بدأ تصدير %1$s: يستمر في الخلفية</string>
     <string name="up">أعلى</string>
     <string name="deselect_all">إلغاء تحديد الكل</string>

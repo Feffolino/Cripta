@@ -47,8 +47,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import com.cripta.app.ui.components.TextButton
 import androidx.compose.material3.TopAppBar
@@ -91,7 +89,6 @@ import com.cripta.app.data.face.FaceRepository
 import com.cripta.app.ui.components.CriptaAlertDialog
 import com.cripta.app.ui.components.CriptaDialog
 import com.cripta.app.ui.components.MediaThumb
-import com.cripta.app.ui.components.showUndo
 import com.cripta.app.ui.components.vaultUnlocked
 import com.cripta.app.ui.settings.CompareDialog
 import com.cripta.app.ui.settings.FaceAvatar
@@ -115,24 +112,16 @@ private enum class MediaOrder(private val labelRes: Int) {
 fun PersonProfileScreen(personId: Long, onBack: () -> Unit, onOpenFile: (String) -> Unit, onShowInVault: () -> Unit) {
     val vm: SettingsViewModel = hiltViewModel()
     val overview by vm.people.collectAsStateWithLifecycle()
-    val undo by vm.faceUndo.collectAsStateWithLifecycle()
     val message by vm.faceMessage.collectAsStateWithLifecycle()
-    val snackbar = remember { SnackbarHostState() }
-    // As long as in the viewer and the people page, not counting while the vault is locked.
-    val undoMs = com.cripta.app.ui.components.rememberUndoMillis()
-    val locked = com.cripta.app.ui.components.rememberVaultLocked()
-    LaunchedEffect(undo) {
-        val u = undo ?: return@LaunchedEffect
-        if (snackbar.showUndo(u.first, str(R.string.undo), undoMs, locked)) vm.undoFaceChange()
-        else if (vm.faceUndo.value === u) vm.faceUndo.value = null
-    }
+    com.cripta.app.ui.components.NoticesEffect(vm.notices)
+    val holdsUndo = vm.notices.holdsUndo
     val o = overview
     val p = o?.people?.firstOrNull { it.id == personId }
     // Gone (merged into another, deleted): nothing to show here any more. Not while the "Annulla"
     // of what took them away is on offer: it lives on this page, and leaving at once lost it (the
     // last media taken from a nameless person, "Elimina la persona"); taken back, they show again.
     var seen by remember { mutableStateOf(false) }
-    LaunchedEffect(p != null, o != null, undo == null) { if (p != null) seen = true else if (o != null && seen && undo == null) onBack() }
+    LaunchedEffect(p != null, o != null, holdsUndo) { if (p != null) seen = true else if (o != null && seen && !holdsUndo) onBack() }
 
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
@@ -206,7 +195,7 @@ fun PersonProfileScreen(personId: Long, onBack: () -> Unit, onOpenFile: (String)
                 },
             )
         },
-        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(snackbar) },
+        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(vm.notices) },
     ) { pad ->
         if (p == null || o == null) {
             ProfileSkeleton(Modifier.fillMaxSize().padding(pad))

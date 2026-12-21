@@ -37,8 +37,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import com.cripta.app.ui.components.TextButton
 import androidx.compose.material3.TopAppBar
@@ -76,11 +74,11 @@ fun NoteEditorScreen(
     var confirmDelete by remember { mutableStateOf(false) }
     /** Leaving failed to save: what to run once the user leaves anyway (null = no question). */
     var leaveUnsaved by remember { mutableStateOf<(() -> Unit)?>(null) }
-    val snackbar = remember { SnackbarHostState() }
+    val notices = com.cripta.app.ui.components.rememberNotices()
 
     LaunchedEffect(fileId) { vm.load(fileId) }
     LaunchedEffect(vm.error) {
-        vm.error?.let { snackbar.showSnackbar(it); vm.error = null }
+        vm.error?.let { notices.error(it); vm.error = null }
     }
 
     // Save on the way out; an unchanged draft (or an empty new note) just closes.
@@ -163,7 +161,7 @@ fun NoteEditorScreen(
                 else Icon(CriptaIcons.Check, str(R.string.done), Modifier.size(28.dp))
             }
         },
-        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(snackbar, Modifier.imePadding()) },
+        snackbarHost = { com.cripta.app.ui.components.CriptaSnackbarHost(notices, Modifier.imePadding()) },
     ) { pad ->
         AnimatedContent(
             targetState = vm.loaded,

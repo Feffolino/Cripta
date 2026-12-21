@@ -1429,6 +1429,46 @@
         <item quantity="many">%1$s elementi tolti dai preferiti</item>
         <item quantity="other">%1$s elementi tolti dai preferiti</item>
     </plurals>
+    <plurals name="renamed_n">
+        <item quantity="one">1 file rinominato</item>
+        <item quantity="many">%1$s file rinominati</item>
+        <item quantity="other">%1$s file rinominati</item>
+    </plurals>
+    <plurals name="folders_renamed_n">
+        <item quantity="one">1 cartella rinominata</item>
+        <item quantity="many">%1$s cartelle rinominate</item>
+        <item quantity="other">%1$s cartelle rinominate</item>
+    </plurals>
+    <plurals name="folders_unfavorited_n">
+        <item quantity="one">1 cartella tolta dai preferiti</item>
+        <item quantity="many">%1$s cartelle tolte dai preferiti</item>
+        <item quantity="other">%1$s cartelle tolte dai preferiti</item>
+    </plurals>
+    <plurals name="tags_updated_n">
+        <item quantity="one">Etichette aggiornate su 1 elemento</item>
+        <item quantity="many">Etichette aggiornate su %1$s elementi</item>
+        <item quantity="other">Etichette aggiornate su %1$s elementi</item>
+    </plurals>
+    <plurals name="people_deleted_n">
+        <item quantity="one">1 persona eliminata</item>
+        <item quantity="many">%1$s persone eliminate</item>
+        <item quantity="other">%1$s persone eliminate</item>
+    </plurals>
+    <plurals name="faces_confirmed_n">
+        <item quantity="one">1 volto confermato</item>
+        <item quantity="many">%1$s volti confermati</item>
+        <item quantity="other">%1$s volti confermati</item>
+    </plurals>
+    <plurals name="faces_rejected_n">
+        <item quantity="one">1 volto rifiutato</item>
+        <item quantity="many">%1$s volti rifiutati</item>
+        <item quantity="other">%1$s volti rifiutati</item>
+    </plurals>
+    <plurals name="groups_split_n">
+        <item quantity="one">1 gruppo diviso</item>
+        <item quantity="many">%1$s gruppi divisi</item>
+        <item quantity="other">%1$s gruppi divisi</item>
+    </plurals>
     <string name="export_of_started">Esportazione di %1$s avviata: prosegue in background</string>
     <string name="up">Su</string>
     <string name="deselect_all">Deseleziona tutto</string>

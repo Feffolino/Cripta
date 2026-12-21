@@ -1372,6 +1372,38 @@
         <item quantity="one">Removed from favourites</item>
         <item quantity="other">%1$s items removed from favourites</item>
     </plurals>
+    <plurals name="renamed_n">
+        <item quantity="one">1 file renamed</item>
+        <item quantity="other">%1$s files renamed</item>
+    </plurals>
+    <plurals name="folders_renamed_n">
+        <item quantity="one">1 folder renamed</item>
+        <item quantity="other">%1$s folders renamed</item>
+    </plurals>
+    <plurals name="folders_unfavorited_n">
+        <item quantity="one">1 folder removed from favourites</item>
+        <item quantity="other">%1$s folders removed from favourites</item>
+    </plurals>
+    <plurals name="tags_updated_n">
+        <item quantity="one">Tags updated on 1 item</item>
+        <item quantity="other">Tags updated on %1$s items</item>
+    </plurals>
+    <plurals name="people_deleted_n">
+        <item quantity="one">1 person deleted</item>
+        <item quantity="other">%1$s people deleted</item>
+    </plurals>
+    <plurals name="faces_confirmed_n">
+        <item quantity="one">1 face confirmed</item>
+        <item quantity="other">%1$s faces confirmed</item>
+    </plurals>
+    <plurals name="faces_rejected_n">
+        <item quantity="one">1 face rejected</item>
+        <item quantity="other">%1$s faces rejected</item>
+    </plurals>
+    <plurals name="groups_split_n">
+        <item quantity="one">1 group split</item>
+        <item quantity="other">%1$s groups split</item>
+    </plurals>
     <string name="export_of_started">Export of %1$s started: it carries on in the background</string>
     <string name="up">Up</string>
     <string name="deselect_all">Deselect all</string>
