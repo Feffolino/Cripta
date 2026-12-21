@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: a bench that encodes test clips at several constant qualities, started
+     with adb, to calibrate the compression against the device's own encoder. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name="com.cripta.app.calibrate.CalibrateActivity"
+            android:exported="true"
+            android:label="Calibrate" />
+    </application>
+</manifest>

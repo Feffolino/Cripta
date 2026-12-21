@@ -47,6 +47,16 @@ sealed interface CompressChoice {
         private const val MIN_BPP = 0.035
         private val LADDER = intArrayOf(2160, 1440, 1080, 720, 540, 480, 360, 240)
 
+        /**
+         * The most video bitrate a copy of [item] may use and still save [CompressLevel.MIN_GAIN]
+         * with its audio and container: past it compressing is not worth doing.
+         */
+        fun maxVideoBitrate(item: CompressLevel.Item): Int {
+            val seconds = (item.durationMs / 1000.0).coerceAtLeast(0.001)
+            return (item.sizeBytes * 8 / seconds * CompressLevel.MIN_GAIN / 1.02 - CompressLevel.AUDIO_BITRATE)
+                .coerceAtLeast(CompressLevel.FLOOR_BITRATE.toDouble()).toInt()
+        }
+
         fun decode(s: String?): CompressChoice? = when {
             s.isNullOrEmpty() -> null
             // A job saved by the build that only had levels stored the ordinal as a bare number.

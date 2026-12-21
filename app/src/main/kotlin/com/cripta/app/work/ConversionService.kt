@@ -50,6 +50,8 @@ class ConversionService : Service() {
     @Inject lateinit var downloadQueue: com.cripta.app.data.DownloadQueue
     @Inject lateinit var settings: SettingsStore
     @Inject lateinit var converter: VideoConverter
+    @Inject lateinit var qualityProbe: com.cripta.app.media.QualityProbe
+    @Inject lateinit var softwareEncoder: com.cripta.app.media.SoftwareEncoder
     @Inject lateinit var ytdlp: com.cripta.app.media.YtdlpDownloader
     @Inject lateinit var gallery: com.cripta.app.media.GalleryDownloader
     @Inject lateinit var thumbs: com.cripta.app.media.ThumbnailLoader
@@ -884,19 +886,41 @@ class ConversionService : Service() {
                 notify(build(title, pct, sub = if (compress != null) null else str(R.string.n_encoding_pct, pct), eta = eta.left(pct / 100f), header = queued(),
                     cancelable = true, cancelMode = MODE_CANCEL_CONVERT, kind = ResultKind.CONVERT, kindLabel = islandName))
             }
-            withContext(Dispatchers.Main) {
-                if (compress == null) converter.toMp4(src!!, out!!, bitrate, progress)
-                else {
-                    // Unknown size (never probed): a 1080p guess, the level's cap still applies.
-                    val w = file.width ?: 1920
-                    val h = file.height ?: 1080
-                    // No length known: a custom share of the size cannot be worked out, so the middle level stands in.
-                    val plan = if (item != null) compress.plan(item, hevc) else {
-                        val level = (compress as? com.cripta.app.media.CompressChoice.Preset)?.level ?: com.cripta.app.media.CompressLevel.BALANCED
-                        com.cripta.app.media.CompressChoice.Plan(level.shortSide.takeIf { level.needsScaling(w, h) }, level.bitrate(w, h, hevc))
-                    }
-                    converter.compress(src!!, out!!, plan.videoBitrate, plan.shortSide, hevc, progress)
+            val lostQuality = withContext(Dispatchers.Main) {
+                if (compress == null) { converter.toMp4(src!!, out!!, bitrate, progress); return@withContext false }
+                // Unknown size (never probed): a 1080p guess, the level's cap still applies.
+                val w = file.width ?: 1920
+                val h = file.height ?: 1080
+                // No length known: a custom share of the size cannot be worked out, so the middle level stands in.
+                var plan = if (item != null) compress.plan(item, hevc) else {
+                    val level = (compress as? com.cripta.app.media.CompressChoice.Preset)?.level ?: com.cripta.app.media.CompressLevel.BALANCED
+                    com.cripta.app.media.CompressChoice.Plan(level.shortSide.takeIf { level.needsScaling(w, h) }, level.bitrate(w, h, hevc))
                 }
+                // The size asked for is a wish, the look is not: samples encoded on this device show
+                // whether that bitrate keeps the video looking the same, and it goes up until it does.
+                if (item != null) {
+                    val probe = qualityProbe.settle(src!!, item, plan, hevc, com.cripta.app.media.CompressChoice.maxVideoBitrate(item),
+                        newTemp = { repo.newTempFile("mp4") }, dispose = { repo.shredTempFile(it) },
+                        softwarePlan = compress.plan(item, hevc = false))
+                    if (!probe.reachable) return@withContext true
+                    plan = com.cripta.app.media.CompressChoice.Plan(probe.shortSide, probe.videoBitrate)
+                    // The device's encoder broke a sample: the whole video goes through x264 instead.
+                    if (probe.software) {
+                        val main = android.os.Handler(android.os.Looper.getMainLooper())
+                        val done = softwareEncoder.encode(src!!, out!!, plan.videoBitrate, plan.shortSide, withAudio = true,
+                            durationMs = item.durationMs) { pct -> main.post { progress(pct) } }
+                        if (!done) throw java.io.IOException("x264 did not finish")
+                        return@withContext false
+                    }
+                }
+                converter.compress(src!!, out!!, plan.videoBitrate, plan.shortSide, hevc, progress)
+                false
+            }
+            if (lostQuality) {
+                val problem = str(R.string.compress_quality_floor)
+                result = false to str(R.string.n_convert_discarded, problem)
+                notifyResult(str(R.string.n_compress_failed), str(R.string.n_original_untouched_sep, problem.replaceFirstChar { it.uppercase() }), state = ResultState.FAILED)
+                return
             }
             // Compression only makes sense when it saves something: a clip that was already
             // compact would come out bigger or the same, and the copy is dropped.

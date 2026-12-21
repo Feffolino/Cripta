@@ -2268,6 +2268,7 @@
     <string name="compress_small">Pequeña</string>
     <string name="compression_started">Compresión iniciada: continúa en segundo plano</string>
     <string name="compress_no_gain">la copia no sería más pequeña</string>
+    <string name="compress_quality_floor">no se puede reducir sin una pérdida de calidad visible</string>
     <string name="n_compress_failed">No comprimido</string>
     <string name="compress_estimate">≈ %1$s · −%2$d%%</string>
     <string name="compress_estimate_none">Ya compacto</string>

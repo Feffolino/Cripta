@@ -2114,6 +2114,7 @@
     <string name="compress_small">小体积</string>
     <string name="compression_started">压缩已开始：将在后台继续</string>
     <string name="compress_no_gain">副本不会更小</string>
+    <string name="compress_quality_floor">无法在不明显降低画质的情况下缩小</string>
     <string name="n_compress_failed">未压缩</string>
     <string name="compress_estimate">≈ %1$s · −%2$d%%</string>
     <string name="compress_estimate_none">已很小</string>

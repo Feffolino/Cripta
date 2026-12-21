@@ -35,6 +35,7 @@ import kotlin.coroutines.resumeWithException
 class VideoConverter @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
+
     /**
      * Transcode [src] into [out] as MP4 (H.264/AAC). Suspends until done; throws on failure.
      * Call on the main thread.
@@ -49,17 +50,51 @@ class VideoConverter @Inject constructor(
      */
     suspend fun compress(
         src: File, out: File, videoBitrate: Int, shortSide: Int?, hevc: Boolean, onProgress: (Int) -> Unit = {},
+    ) = compressItem(MediaItem.fromUri(Uri.fromFile(src)), out, videoBitrate, shortSide, hevc, removeAudio = false, onProgress)
+
+    /**
+     * Encode the whole of [src] as [compress] would, video only: a sample whose size and look stand
+     * for what compressing a longer video gives on this device. [src] is a short piece cut from it
+     * ([VideoQuality.cut]): media3's own clipping on a 60 fps HEVC video made the decoder hand over
+     * the same 13 pictures again and again from the 20th frame on, now and then, on a MediaTek phone.
+     */
+    suspend fun compressSample(src: File, out: File, videoBitrate: Int, shortSide: Int?, hevc: Boolean) {
+        compressItem(MediaItem.fromUri(Uri.fromFile(src)), out, videoBitrate, shortSide, hevc, removeAudio = true) {}
+    }
+
+    /** The time of the last video keyframe of [src] at or before [ms]; [ms] itself when unreadable. */
+    suspend fun syncBefore(src: File, ms: Long): Long = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val extractor = android.media.MediaExtractor()
+        try {
+            extractor.setDataSource(src.absolutePath)
+            val track = (0 until extractor.trackCount).firstOrNull {
+                extractor.getTrackFormat(it).getString(android.media.MediaFormat.KEY_MIME)?.startsWith("video/") == true
+            } ?: return@withContext ms
+            extractor.selectTrack(track)
+            extractor.seekTo(ms * 1000, android.media.MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+            val us = extractor.sampleTime
+            if (us in 0..ms * 1000) us / 1000 else ms
+        } catch (e: Exception) {
+            logException(android.util.Log.WARN, "VideoConverter", "keyframe lookup failed", e)
+            ms
+        } finally {
+            extractor.release()
+        }
+    }
+
+    private suspend fun compressItem(
+        item: MediaItem, out: File, videoBitrate: Int, shortSide: Int?, hevc: Boolean, removeAudio: Boolean,
+        onProgress: (Int) -> Unit,
     ) {
-        val item = MediaItem.fromUri(Uri.fromFile(src))
         try {
             export(item, out, videoBitrate = videoBitrate, onProgress = onProgress,
-                shortSide = shortSide, hevc = hevc, constantBitrate = true)
+                shortSide = shortSide, hevc = hevc, constantBitrate = true, removeAudio = removeAudio)
         } catch (e: ExportException) {
             // An encoder that refuses a constant bitrate still encodes in its variable mode, only less precisely.
             logException(android.util.Log.WARN, "VideoConverter", "constant bitrate refused, retrying variable", e)
             out.delete()
             export(item, out, videoBitrate = videoBitrate, onProgress = onProgress,
-                shortSide = shortSide, hevc = hevc, constantBitrate = false)
+                shortSide = shortSide, hevc = hevc, constantBitrate = false, removeAudio = removeAudio)
         }
     }
 
@@ -77,6 +112,7 @@ class VideoConverter @Inject constructor(
          * with a size estimate can accept.
          */
         constantBitrate: Boolean = false,
+        removeAudio: Boolean = false,
     ): Unit = suspendCancellableCoroutine { cont ->
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
         lateinit var transformer: Transformer
@@ -114,7 +150,7 @@ class VideoConverter @Inject constructor(
             .setAssetLoaderFactory(assetLoaderFactory)
             .setVideoMimeType(if (hevc) MimeTypes.VIDEO_H265 else MimeTypes.VIDEO_H264)
             .setAudioMimeType(MimeTypes.AUDIO_AAC)
-            .setEncoderFactory(encoderFactory)
+            .setEncoderFactory(ExactSizeEncoderFactory(context, encoderFactory, videoBitrate, constantBitrate))
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                     handler.removeCallbacks(poll)
@@ -133,6 +169,7 @@ class VideoConverter @Inject constructor(
             .build()
 
         val edited = EditedMediaItem.Builder(source)
+            .setRemoveAudio(removeAudio)
             .apply {
                 if (shortSide != null) setEffects(androidx.media3.transformer.Effects(
                     emptyList(), listOf(androidx.media3.effect.Presentation.createForShortSide(shortSide))))
@@ -153,4 +190,5 @@ class VideoConverter @Inject constructor(
         transformer.start(composition, out.absolutePath)
         handler.post(poll)
     }
+
 }

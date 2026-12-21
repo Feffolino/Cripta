@@ -2191,6 +2191,7 @@
     <string name="compress_small">छोटा</string>
     <string name="compression_started">संपीड़न शुरू हुआ: बैकग्राउंड में जारी है</string>
     <string name="compress_no_gain">कॉपी छोटी नहीं होती</string>
+    <string name="compress_quality_floor">दिखने वाली गुणवत्ता खोए बिना छोटा नहीं हो सकता</string>
     <string name="n_compress_failed">संपीड़ित नहीं हुआ</string>
     <string name="compress_estimate">≈ %1$s · −%2$d%%</string>
     <string name="compress_estimate_none">पहले से छोटा</string>
