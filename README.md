@@ -4,7 +4,6 @@ Cripta is an encrypted vault for Android. You keep photos, videos, notes and PDF
 out of the system gallery, and open them only inside the app once you unlock it. No file leaves
 the device.
 
-> Written entirely with [Claude](https://claude.ai) (Claude Code), through conversation: no line typed by hand.
 > A personal project, shared as is, with no warranty. The interface supports twelve languages.
 
 ## What it does
